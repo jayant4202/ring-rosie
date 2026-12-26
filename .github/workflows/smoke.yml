@@ -1,0 +1,48 @@
+# After every push to the default branch this waits until production reports the pushed commit at
+# /api/health, then runs scripts/smoke.sh. It also runs daily, so a silent failure is caught within a day.
+#
+# HTTP checks use the workers.dev address (the same Worker, outside the zone whose bot protection
+# challenges GitHub runners). Set repository variables SMOKE_BASE_URL / SITE_HOST to override.
+name: Production smoke test
+
+on:
+  push:
+    branches: [ring-rosie-main]
+  schedule:
+    - cron: "23 4 * * *" # daily, 09:53 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke
+  cancel-in-progress: true
+
+env:
+  SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'https://ring-rosie.jayantg341.workers.dev' }}
+  SITE_HOST: ${{ vars.SITE_HOST || 'ring-rosie.apps.jayantgoswami.com' }}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for Cloudflare to deploy this commit
+        if: github.event_name == 'push'
+        run: |
+          # A deploy reaches Cloudflare's locations one by one, so one new answer can be followed by an old one.
+          # Wait for five in a row.
+          same=0
+          for i in $(seq 1 90); do
+            live=$(curl -sS --max-time 10 "$SMOKE_BASE_URL/api/health" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
+            if [[ -n "$live" && "$GITHUB_SHA" == "$live"* ]]; then same=$((same + 1)); else same=0; fi
+            echo "attempt $i: production reports ${live:-no commit yet} ($same of 5 in a row)"
+            [[ "$same" -ge 5 ]] && exit 0
+            if [[ "$same" -gt 0 ]]; then sleep 3; else sleep 10; fi
+          done
+          echo "::error title=Smoke test::Production didn't report ${GITHUB_SHA} within 15 minutes. Check Workers & Pages → ring-rosie → Deployments in Cloudflare."
+          exit 1
+      - name: Run the live checks
+        run: bash scripts/smoke.sh "$SMOKE_BASE_URL"

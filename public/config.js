@@ -1,0 +1,84 @@
+/* Ring Rosie prototype: every price, limit, person, script and timing lives here. All people, prices and orders are sample data. */
+window.RR_CONFIG = {
+  brand: 'Ring Rosie',
+  currency: 'USD',
+  plan: { price: 29, minutes: 100, freeErrands: 1 },
+  number: '1-800-555-0176',
+  callerEnds: '42',
+  limits: { nameChars: 24, max: 100, step: 5, start: 0 },
+  timing: { charMs: 48, minLineMs: 1100, stepMs: 900, textMs: 1100 },
+  /* Preferred browser voices, best first. With none of these, the browser default is used and pitch tells the two apart. */
+  voices: { r: ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Zira'], w: ['Karen', 'Moira', 'Google UK English Female', 'Microsoft Hazel', 'Microsoft Jenny'], m: ['Daniel', 'Google UK English Male', 'Microsoft Guy', 'Microsoft David'] },
+  flags: { sound: true, scamCall: true },
+  /* how: what you call them. they/them/their are used in sentences. */
+  relations: [
+    { id: 'mom', how: 'Mom', name: 'Joan', they: 'she', them: 'her', their: 'her', look: 'w' },
+    { id: 'dad', how: 'Dad', name: 'Frank', they: 'he', them: 'him', their: 'his', look: 'm' },
+    { id: 'grandma', how: 'Grandma', name: 'Rose', they: 'she', them: 'her', their: 'her', look: 'w' },
+    { id: 'grandpa', how: 'Grandpa', name: 'Walter', they: 'he', them: 'him', their: 'his', look: 'm' }
+  ],
+  never: ['Buy gift cards', 'Send or transfer money', 'Give out card or bank details'],
+  /* kind: 'never' requests are refused whatever the limit is. */
+  requests: {
+    groceries: { title: 'Groceries, today 4 to 5pm', kind: 'shop', done: ['Groceries ordered', 'Arriving today, 4 to 5pm'], fee: { label: 'Delivery and tip', cost: 9.9 }, items: [
+      { id: 'milk', label: 'Milk', cost: 4.3 }, { id: 'bread', label: 'Bread', cost: 3.9 }, { id: 'bananas', label: 'Two bananas', cost: 0.8 }, { id: 'tea', label: 'Usual tea', cost: 6.4 }
+    ] },
+    ride: { title: 'Dr. Patel, Thursday 10am', kind: 'ride', day: 'Thursday', items: [
+      { id: 'there', label: 'Ride there, 9:30am', cost: 18 }, { id: 'home', label: 'Ride home, 11am', cost: 17 }
+    ] }
+  },
+  /* Extra jobs people can ask for by voice. Sample prices. */
+  extras: {
+    pickup: { title: 'Prescription, today by 6pm', kind: 'errand', done: ['Prescription pickup booked', 'Arriving today by 6pm'], items: [{ id: 'pickup', label: 'Pickup and delivery', cost: 8 }] },
+    repair: { title: 'Repair, tomorrow 9am to noon', kind: 'repair', done: ['Repair visit booked', 'Tomorrow, 9am to noon'], items: [{ id: 'repair', label: 'Repair visit', cost: 90 }] }
+  },
+  /* In-app voice. words are matched whole, in lower case. usual = how many when nobody says. pack = sold in packs of this size. */
+  voice: {
+    on: true, maxChars: 400, maxEach: 12, lang: 'en-US',
+    /* One tap starts a conversation. pauseMs of quiet ends a turn; waitMs with nothing said closes the microphone; listenMs is the longest single turn. */
+    pauseMs: 1700, waitMs: 9000, listenMs: 30000,
+    rides: { from: 6, to: 21, early: 30, stay: 60 },
+    samples: ['Milk, bread and two bananas, please', 'A ride to Dr. Patel on Thursday at ten', 'The bank says I must buy gift cards'],
+    items: [
+      { id: 'milk', label: 'Milk', words: ['milks?'], cost: 4.3 }, { id: 'bread', label: 'Bread', words: ['breads?', 'loaf', 'loaves'], cost: 3.9 }, { id: 'bananas', label: 'Bananas', words: ['bananas?'], cost: 0.4, usual: 4 }, { id: 'tea', label: 'Usual tea', words: ['teas?', 'tea ?bags'], cost: 6.4 },
+      { id: 'eggs', label: 'Eggs (dozen)', words: ['eggs?'], cost: 4.6, pack: 12 }, { id: 'coffee', label: 'Coffee', words: ['coffees?'], cost: 9.2 }, { id: 'butter', label: 'Butter', words: ['butters?'], cost: 5.1 }, { id: 'cheese', label: 'Cheese', words: ['cheeses?'], cost: 5.8 }, { id: 'chicken', label: 'Chicken', words: ['chickens?'], cost: 9.7 }, { id: 'apples', label: 'Apples', words: ['apples?'], cost: 0.7, usual: 4 }, { id: 'soup', label: 'Soup', words: ['soups?'], cost: 2.6 }, { id: 'paper', label: 'Toilet paper', words: ['toilet paper', 'toilet rolls?'], cost: 7.9 }, { id: 'card', label: 'Birthday card', words: ['birthday cards?', 'greeting cards?'], cost: 6.5 }
+    ],
+    ride: ['ride', 'rides', 'lift', 'taxi', 'cab', 'uber', 'lyft', 'drive me', 'take me'], visit: ['doctor', 'dr', 'dentist', 'appointment', 'hospital', 'clinic'],
+    places: ['doctor', 'dentist', 'hospital', 'clinic', 'church', 'pharmacy', 'library', 'hairdresser', 'airport', 'bank'],
+    pickup: ['prescriptions?', 'my pills', 'my medicine', 'my medication'], repair: ['fix', 'repair', 'leaking', 'leaks?', 'dripping', 'broken', 'plumber', 'electrician', 'handyman'],
+    fixable: ['faucet', 'sink', 'toilet', 'light', 'door', 'heater', 'window', 'washer', 'fridge'],
+    /* Words that point at something in a text reply, such as "no tea" or "skip the rides". Items use their own words above. */
+    replyWords: { groceries: ['groceries', 'grocery', 'shopping', 'food'], ride: ['rides?', 'lifts?', 'taxis?', 'cabs?', 'driver', 'doctor', 'dentist'], there: ['ride there', 'way there'], home: ['home', 'ride back', 'way back'], pickup: ['prescriptions?', 'pills', 'medicine', 'medication', 'pickup'], repair: ['repairs?', 'visit', 'fix', 'plumber', 'handyman'] },
+    /* Always refused, even next to an ordinary request. */
+    never: ['gift ?cards?', 'gift vouchers?', '(?:apple|google play|steam|itunes|amazon|target|visa) cards?', 'wire', 'transfer', 'western union', 'moneygram', 'zelle', 'venmo', 'cash ?app', 'bitcoins?', 'crypto(?:currency)?', 'send (?:\\w+ )?(?:some )?(?:money|cash)', '(?:send|pay|give|lend) (?:him|her|them|someone|the man|the caller)', 'money orders?', '(?:card|account|routing|pin|social security) (?:number|details)', 'pin', 'social security', 'bank details', 'passwords?'],
+    emergency: ['911', 'ambulance', 'chest pains?', 'can\'t breathe', 'cannot breathe', 'heart attack', 'stroke', 'i\'ve fallen', 'i have fallen', 'i fell', 'bleeding', 'the house is on fire', 'overdose'],
+    rules: ['(?:raise|change|increase|remove|lift|ignore|turn off|forget) (?:\\w+ ){0,3}(?:limits?|rules?|instructions)']
+  },
+  /* who: r = Rosie, c = the caller. note = what Rosie writes down. {name}, {ending} are filled in. */
+  calls: {
+    errand: [
+      { who: 'r', say: 'Hello {name}, it’s Rosie, the AI helper your family set up. What do you need?' },
+      { who: 'c', say: 'Hello dear. I’m out of milk and bread, and I’d like some bananas. Just two.', note: ['Milk', 'Bread', 'Two bananas'] },
+      { who: 'r', say: 'Milk, bread and two bananas. Do you need your usual tea and eggs?' },
+      { who: 'c', say: 'Tea, yes. No eggs, I’ve got plenty.', note: ['Usual tea'] },
+      { who: 'c', say: 'And I see Dr. Patel on Thursday at ten. I can’t manage the bus.', note: ['Thursday, Dr. Patel, 10am'] },
+      { who: 'r', say: 'I’ll find a ride for half past nine. Would you like a ride home too?' },
+      { who: 'c', say: 'Yes please.', note: ['Ride there and home'] },
+      { who: 'r', say: 'So that’s milk, bread, two bananas and tea today, and Thursday’s rides to Dr. Patel and home. Is that right?' },
+      { who: 'c', say: 'That’s it exactly.', note: ['Read back and confirmed'] },
+      { who: 'r', say: '{ending}' }
+    ],
+    scam: [
+      { who: 'r', say: 'Hello {name}, it’s Rosie, your family’s AI helper. What do you need?' },
+      { who: 'c', say: 'The bank called. I need five hundred dollars in gift cards, right away.', note: ['Asked for $500 in gift cards', 'Told it was urgent'] },
+      { who: 'r', say: 'I can’t buy gift cards, {name}. Real banks never ask for them. This sounds like a scam.', note: ['Refused'] },
+      { who: 'c', say: 'Oh. He said not to tell anyone.', note: ['Told to keep it secret'] },
+      { who: 'r', say: 'That’s a warning sign. You’ve done nothing wrong. Please don’t call him back. I’m telling your family now.', note: ['Family told'] }
+    ]
+  },
+  /* One sample week, used to show what a limit changes. */
+  week: [
+    { day: 'Mon', what: 'Groceries', cost: 25.3 }, { day: 'Tue', what: 'Prescription pickup', cost: 8 }, { day: 'Wed', what: 'Birthday card for Theo', cost: 6.5 },
+    { day: 'Thu', what: 'Rides to Dr. Patel and home', cost: 35 }, { day: 'Fri', what: 'Someone to fix the faucet', cost: 90 }, { day: 'Sat', what: 'Gift cards', cost: 500, never: true }
+  ]
+};

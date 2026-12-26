@@ -1,0 +1,30 @@
+# Version history
+
+## 0.3.0 (not yet released)
+
+- **What people get:** a natural conversation. They can ask for several things, pause, and finish with "that's everything". The family then gets a text they answer in their own words, instead of a form.
+- **Safer:** an approval counts only for a total the family has seen. "Yes, but no tea" changes the order and asks again.
+- **Ready to host:** a Worker with security headers, health check, trace ID and logs; release checks in CI; a deployment guide.
+- **Optimised:** the approval form and its settings were removed, headers now have one source, and the old hand-run scripts became automated tests.
+
+| Measure | 0.2.0 | 0.3.0 |
+|---|---|---|
+| Page code, before compression | 62 KB | 80 KB |
+| Automated checks | 0 in CI, 144 by hand | 132 rule tests, 27 journeys in 5 browser setups |
+| Lighthouse: speed, accessibility, best practices, search | not measured | 100, 100, 100, 91 (local, two screens; see TESTING.md) |
+
+- **Cost of the change:** the page code grew, mostly from understanding text replies and running the conversation. Sent compressed, scripts stay under the 90 KB budget and has no dependencies.
+- **Rollback:** this is the first hosted version, so set `SITE_ON` to `"false"` to take it offline. To hide only in-app voice, set `voice.on` to `false`. Returning to the 0.2.0 code brings back the approval form and the early confirmation, and needs its own hosting files. No stored data, secrets or payments are affected. On the portfolio, remove the card if the site stays offline.
+
+## 0.2.0 (not yet released)
+
+- **What people get:** a second way to ask. Anyone can speak to Rosie in the app, and the family can start before the parent's first call.
+- **Safer:** the limit now covers the day, orders cannot be approved twice, and emergency words point to 911.
+- **Optimised:** calls and in-app requests share one approval path and one sound control. Code grew from about 36 KB to 62 KB, mostly the language rules and their word lists; still no dependencies.
+- **Rollback:** return to 0.1.0, or set `voice.on` to `false` to hide the buttons that open in-app voice. Side effects: 0.1.0 brings back the per-request limit and the double approval. No stored data is affected.
+
+## 0.1.0 (not yet released)
+
+- **What people get:** a two-minute journey with a call they can hear, an approval they can change and a limit that visibly changes how often Rosie asks.
+- **Optimised:** about 36 KB of code and three bundled fonts, with no dependencies.
+- **Rollback:** nothing earlier to return to. Take the page down, or remove its link. No data, secrets or payments are affected.

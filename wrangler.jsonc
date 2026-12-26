@@ -1,0 +1,23 @@
+// Cloudflare Worker config for Ring Rosie.
+// Hosting contract: portfolio docs/PROTOTYPES.md → https://ring-rosie.apps.jayantgoswami.com
+// No secrets, no database and no paid service. Everything visitors see is configured in public/config.js.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ring-rosie",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "build": { "command": "node scripts/build.mjs", "watch_dir": "scripts" },
+  // The Worker runs first, so every response gets security headers and a trace id. Unknown paths are a 404.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" },
+  // Every request is logged and traced, and kept (docs/OBSERVABILITY.md). Cloudflare's own invocation log is off:
+  // it can hold request headers, and the Worker already writes one line per request without personal details.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": false, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  "routes": [{ "pattern": "ring-rosie.apps.jayantgoswami.com", "custom_domain": true }],
+  "vars": { "ENVIRONMENT": "production", "SITE_ON": "true" }
+}

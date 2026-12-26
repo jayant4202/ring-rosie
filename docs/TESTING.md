@@ -1,0 +1,91 @@
+# Testing
+
+## Strategy
+
+| Layer | Tool | Covers | Where |
+|---|---|---|---|
+| Rules | node:test | What a sentence or a text reply means, prices, refusals, random input | `tests/unit/` |
+| Worker | node:test | Headers, refusals, health, switch, logs, trace ID | `tests/unit/worker.test.mjs` |
+| Journeys | Playwright | Whole flow in Chromium, Firefox, WebKit and two phone sizes, with a simulated microphone | `tests/e2e/` |
+| Accessibility | axe | Every screen, light and dark | `quality.spec.js` |
+| Speed | Lighthouse | Home and voice screens | `lighthouserc.json` |
+| Live | `scripts/smoke.sh` | The deployed site, after each push and daily | `smoke.yml` |
+
+## Case catalogue
+
+| IDs | What must hold |
+|---|---|
+| TALK-01 to 11 | Rosie collects several requests, reads back once, and only a yes to the read-back confirms |
+| REPLY | Yes, no, changes, questions and refusals by text; only plain yes words approve |
+| VOICE | Spoken phrases, amounts, days, corrections, scams, emergencies, 60,000 random turns |
+| API-01 to 08 | Worker behaviour |
+| E2E-01 to 10 | Hands-free conversation, silence, interruption, echo, no microphone, leaving, parent talking, odd input, changed list, daily limit |
+| E2E-20 to 28 | Phone journey, changing the order by text, refusal, empty order, double yes, early yes, partial limit, scam reply, unknown address |
+| E2E-40 to 44 | Accessibility, 320 to 1440 px, keyboard, headers and 404s, no outside requests or cookies |
+
+## Results for 0.3.0, 26 December 2026, on the development Mac
+
+| Check | Result |
+|---|---|
+| Rule and Worker tests | 132 of 132 passed |
+| Browser journeys, 27 in 5 setups | 135 of 135 passed |
+| Accessibility, 12 screens, light and dark, 5 setups | No issues |
+| Live-check script against Cloudflare's local runtime | 26 of 26 passed |
+| Deploy rehearsal without upload | Passed, Worker 5.6 KB |
+| Lighthouse, home and voice screens, phone settings | 100 speed, 100 accessibility, 100 best practices, 91 search. The page policy (`connect-src 'none'`) stops Lighthouse reading `robots.txt` from the page; the file itself is served correctly |
+
+**Found while testing, then fixed:** the "That's everything" button slid below a long conversation; old messages faded in again on every turn; the text notification stretched on the call screen; the closing message was one long block.
+
+**Not tested in 0.3.0:** a real microphone or voice, accents, noise, real phones, screen readers, dictation inside Claude, the live address, GitHub CI, the secret scan and static analysis (they first run in CI), real families.
+
+## Launch checklist (portfolio PROTOTYPES.md §5)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Security headers | Partial | Pass on Cloudflare's local runtime; live check pending |
+| No secret in the code | Partial | None used; pattern search clean; gitleaks runs in CI |
+| Spend ceiling and rate limits | Not needed | No paid service is called |
+| Turnstile on the first paid action | Not needed | There is no paid action |
+| Personal data | Pass | None stored; Privacy page included |
+| Threat model | Pass | SECURITY.md |
+| Card on the portfolio | Pending | Ready to paste, DEPLOYMENT.md step 8 |
+| Portfolio changelog and roadmap | Pending | With the card |
+| Phone and VPN check | Pending | Owner, after hosting |
+| Portfolio tests for the card | Pending | With the card |
+| Rollback plan | Partial | Done here; portfolio side comes with the card |
+
+## Results for 0.2.0, 26 December 2026, built-in Chromium
+
+| Check | Result |
+|---|---|
+| Phone journey, `tests/journey.js` | 38 of 38 passed |
+| In-app voice and break-the-flow, `tests/voice-journey.js` | 36 of 36 passed, with a simulated microphone |
+| Spoken phrases, `tests/voice-phrases.js` | 70 of 70 passed |
+| 60,000 random spoken turns | No crash, no bad price, no gift card request missed |
+| Accessibility (axe 4.10.2), 11 screens at 360 light, 720 dark, 1200 light | No issues, no sideways scrolling |
+| Page policy (CSP) on the voice screen | No violations |
+
+One older check failed at first because it approved the same errand twice, which 0.2.0 blocks. The check was corrected.
+
+**Broken on purpose, then fixed:** many small requests under the limit, approving twice with Back, reloading during approval, endless free errands, a paying family asked to pay again, a "don't need" list that swallowed the next item.
+
+**Held:** gift cards inside a grocery order, a blocked or missing microphone, silence, very long or markup input, emergency words, tapping the microphone repeatedly, leaving while it listens.
+
+**Not tested in 0.2.0:** a real microphone or voice, accents, noise, Safari, Firefox, real phones, screen readers, Lighthouse, CI.
+
+**Known gap:** an unknown item said in the same breath as known ones ("milk caviar and bread") is left off the read-back without a mention.
+
+## Results for 0.1.0, 24 December 2026, built-in Chromium
+
+| Check | Result |
+|---|---|
+| Journey checks | 38 of 38 passed on the final code |
+| 15,000 random spending-rule checks | None went over the limit or allowed a refused request |
+| Accessibility (axe 4.10.2), ten screens at 375 and 1100 px, light | No issues after fixing one heading level. Earlier runs at 360 px and at 720 px dark found only that heading |
+| Sideways scrolling, same sizes | None |
+| Page policy (CSP) on the week screen | No violations, three fonts loaded |
+| Call pacing with speech unavailable | About 2 to 4 seconds a line |
+
+The final pacing change came after the last axe run; it changes timing only.
+
+Covered: empty and markup names, changing parent, call playback, skip, sound switch, removing items, delivery fee dropped with an empty basket, refusing, paywall wording, limits of 0, 30, 35 and 100, scam refusal, unknown addresses, events, no outside requests.
