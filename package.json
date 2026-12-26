@@ -1,12 +1,13 @@
 {
   "name": "ring-rosie",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "An AI agent that runs errands for an older parent, by phone or in the app, while the family approves the spending.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "engines": { "node": ">=22.5" },
   "scripts": {
+    "check:docs": "node scripts/check-docs.mjs",
     "build": "node scripts/build.mjs",
     "start": "node scripts/serve.mjs",
     "test": "npm run test:unit",

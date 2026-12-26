@@ -10,7 +10,7 @@
 
 ## Releases
 
-1. Update `package.json`, CHANGELOG, VERSION-HISTORY (with rollback), ROADMAP, TESTING and ISSUES.
+1. Run `npm run check:docs`. Update `package.json`, CHANGELOG, VERSION-HISTORY (with rollback), ROADMAP, TESTING and ISSUES.
 2. The owner commits and pushes from GitHub Desktop.
 3. Wait for **CI** and **Production smoke test** to pass. The smoke test waits until the site reports the pushed commit.
 4. Check `/api/health`, then tag the commit.

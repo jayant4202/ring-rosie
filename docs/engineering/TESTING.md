@@ -20,9 +20,27 @@
 | VOICE | Spoken phrases, amounts, days, corrections, scams, emergencies, 60,000 random turns |
 | API-01 to 08 | Worker behaviour |
 | E2E-01 to 10 | Hands-free conversation, silence, interruption, echo, no microphone, leaving, parent talking, odd input, changed list, daily limit |
+| BREAK | 112 things people really say that once broke Rosie: emergencies, scams, amounts, times, lost items, yes and no |
+| E2E-60 to 69 | Attempts to break the journey: pauses, skipped screens, Back, old orders, odd names, small targets |
 | E2E-20 to 28 | Phone journey, changing the order by text, refusal, empty order, double yes, early yes, partial limit, scam reply, unknown address |
 | E2E-50 to 53 | Theme: dark first, choice kept, system follows the device, keyboard, open tabs in step |
 | E2E-40 to 44 | Accessibility, 320 to 1440 px, keyboard, headers and 404s, no outside requests or cookies |
+
+## Results for 0.4.1, 26 December 2026
+
+| Check | Result |
+|---|---|
+| Rule and Worker tests | 244 of 244 passed |
+| Browser journeys, 41 in 5 setups | 205 of 205 passed |
+| Accessibility, every screen, both themes | No issues |
+| Cloudflare local runtime | 27 of 27 passed |
+| Lighthouse, home and voice screens, phone settings | 100 speed, 100 accessibility, 100 best practices, 91 search (see 0.3.0) |
+| Scripts, compressed | 29 KB |
+| Live 0.4.0, read-only attack | Hidden files, unknown paths, other methods, old TLS and other origins are all refused |
+
+**Why CI failed on 0.4.0:** E2E-02 in WebKit. The test machine paused for longer than the test's 250 ms silence, so the turn ended after "milk and". The test now runs on the page's own clock, and Rosie waits longer after an unfinished sentence.
+
+**Not tested in 0.4.1:** a real microphone or voice, real phones, screen readers, this version in CI or live.
 
 ## Results for 0.4.0, 26 December 2026
 
@@ -64,11 +82,11 @@
 | Personal data | Pass | None stored; Privacy page included |
 | Threat model | Pass | SECURITY.md |
 | Theme picker | Pass | E2E-40, 50 to 53 |
-| Card on the portfolio | Pending | Prepared for portfolio 2.3.0 |
-| Portfolio changelog and roadmap | Pending | With the card |
+| Card on the portfolio | Pass | Live since portfolio 2.3.0 |
+| Portfolio changelog and roadmap | Pass | Portfolio 2.3.0 |
 | Phone and VPN check | Owner to confirm | |
-| Portfolio tests for the card | Pending | With the card |
-| Rollback plan | Partial | Done here; portfolio side comes with the card |
+| Portfolio tests for the card | Pass | Portfolio 2.3.0 |
+| Rollback plan | Pass | Both repositories |
 
 ## Results for 0.2.0, 26 December 2026, built-in Chromium
 

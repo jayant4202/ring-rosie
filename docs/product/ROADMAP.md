@@ -17,7 +17,6 @@ Targets are assumptions until the pilot.
 
 | Item | Why | Done when |
 |---|---|---|
-| Link the hosted prototype from the portfolio | Reviewers can open it without asking | The Demos card is live and its tests pass |
 | Try a real microphone on iPhone, Android and laptop | The conversation is the product | Three requests captured on each |
 | Usability test with five parents | Pauses and wording are guesses | Four of five finish without help |
 
@@ -36,13 +35,14 @@ Store and ride partners, more than one family member, senior living communities.
 
 ## Enhancements
 
-- Mention an item Rosie did not recognise, wherever it falls in the sentence.
-- Longer pauses for people who need them, learned from how they speak.
+- More than one ride in a conversation.
+- Mention every item Rosie did not recognise, wherever it falls in the sentence.
+- Pause length learned from how each person speaks.
 - Reminders when the family has not answered a text.
 
 ## Bug fixes
 
-See [ISSUES.md](ISSUES.md).
+See [ISSUES.md](../engineering/ISSUES.md).
 
 ## Not planned
 

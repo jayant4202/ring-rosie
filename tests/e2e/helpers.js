@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 /** Fast timings, a silent voice and a microphone the test can speak into. */
 export async function setup(page, { mic = "ok" } = {}) {
   await page.addInitScript((mode) => {
-    let conf; Object.defineProperty(window, "RR_CONFIG", { get: () => conf, set: (c) => { c.timing = { charMs: 5, minLineMs: 30, stepMs: 60, textMs: 30 }; Object.assign(c.voice, { pauseMs: 250, waitMs: 1500 }); conf = c; } });
+    let conf; Object.defineProperty(window, "RR_CONFIG", { get: () => conf, set: (c) => { c.timing = { charMs: 5, minLineMs: 30, stepMs: 60, textMs: 30 }; Object.assign(c.voice, { pauseMs: 250, midMs: 900, waitMs: 1500 }); conf = c; } });
     window.spoken = [];
     Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => [], cancel() { const u = this.u; this.u = null; u?.onerror?.(); }, speak(u) { this.u = u; window.spoken.push(u.text); setTimeout(() => { if (this.u === u) { this.u = null; u.onend?.(); } }, window.slowVoice || 40); } }, configurable: true });
     window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };

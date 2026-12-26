@@ -22,8 +22,10 @@ test("E2E-01 one tap, three requests, done, read back, yes, then a text that get
 });
 test("E2E-02 a short silence ends a turn; words still arriving do not", async ({ page }) => {
   await setup(page); await page.goto("/#talk"); await page.locator("#mic").click(); await expect(page.locator("#miclabel")).toHaveText("Listening");
-  for (const t of ["I need", "I need milk", "I need milk and"]) { await page.evaluate((x) => window.mic.hear(x, false), t); await page.waitForTimeout(120); }
-  expect(await notes(page)).toEqual(["Nothing yet"]); await page.evaluate(() => window.mic.hear("I need milk and bread")); await expect.poll(() => notes(page)).toEqual(["Milk", "Bread"]);
+  /* The words arrive on the page's own clock, so a slow test machine can't add a pause nobody made. */
+  await page.evaluate(() => ["I need", "I need milk", "I need milk or"].forEach((t, i) => setTimeout(() => window.mic.hear(t, false), i * 100)));
+  await page.waitForFunction(() => document.querySelector("#heard").textContent === "I need milk or"); expect(await notes(page)).toEqual(["Nothing yet"]);
+  await page.evaluate(() => window.mic.hear("I need milk and bread")); await expect.poll(() => notes(page)).toEqual(["Milk", "Bread"]);
 });
 test("E2E-03 Rosie doesn't listen to herself, and can be interrupted", async ({ page }) => {
   await setup(page); await page.goto("/#talk"); await page.evaluate(() => { window.slowVoice = 5000; }); await page.locator("#mic").click(); await say(page, "milk");

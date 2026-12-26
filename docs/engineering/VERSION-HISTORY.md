@@ -1,6 +1,16 @@
 # Version history
 
-## 0.4.0 (not yet released)
+## 0.4.1 (2026-12-26)
+
+- **What people get:** Rosie waits when a sentence isn't finished, hears times and amounts correctly, and says so when she can't get something.
+- **Safer:** a question is never taken as a yes, more emergencies lead to 911, and more scam requests are refused.
+- **Why now:** CI failed on 0.4.0. The cause was a slow test machine, but it showed a real fault: a pause after "and" lost the rest of the sentence.
+- **For the operator:** two new settings with defaults, `voice.midMs` and `voice.others`. Documents now follow the layout shared by every project.
+- **Optimised:** the test that failed no longer depends on the speed of the machine, and one guard decides which screens can open, instead of checks in each.
+- **Quality:** see [TESTING](TESTING.md).
+- **Rollback:** return to 0.4.0 in Cloudflare (Deployments → 0.4.0 → Rollback), then revert the commit. The faults in the changelog come back, including the "yes?" approval. No data, secrets or portfolio change is affected.
+
+## 0.4.0 (2026-12-26)
 
 - **What people get:** a choice of Dark, Light or System, kept for the next visit. The site opens dark, like the portfolio it is linked from.
 - **Why now:** the portfolio's prototype contract requires it before a prototype is linked.

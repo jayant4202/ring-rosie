@@ -10,7 +10,7 @@
   "build": { "command": "node scripts/build.mjs", "watch_dir": "scripts" },
   // The Worker runs first, so every response gets security headers and a trace id. Unknown paths are a 404.
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" },
-  // Every request is logged and traced, and kept (docs/OBSERVABILITY.md). Cloudflare's own invocation log is off:
+  // Every request is logged and traced, and kept (docs/engineering/OBSERVABILITY.md). Cloudflare's own invocation log is off:
   // it can hold request headers, and the Worker already writes one line per request without personal details.
   "observability": {
     "enabled": true,

@@ -43,6 +43,8 @@ git config core.hooksPath .githooks
 | `routes` | `ring-rosie.apps.jayantgoswami.com` | Public address |
 | `observability` | on, 100% | Logs and traces for every request |
 
+`npm run check:docs` checks the documents.
+
 ## Test and CI settings
 
 | Variable | Default | Meaning |
@@ -65,10 +67,12 @@ git config core.hooksPath .githooks
 | `relations`, `requests`, `extras`, `calls`, `week`, `never` | sample data | People, orders, scripts, sample week, refused list |
 | `voice.on` | true | Show in-app voice |
 | `voice.pauseMs` | 1700 | Quiet that ends a turn. Raise it for people who pause often |
+| `voice.midMs` | 4000 | Quiet that ends a turn when the sentence sounds unfinished, such as "milk and" |
 | `voice.waitMs` | 9000 | Quiet, with nothing said, that closes the microphone |
 | `voice.listenMs` | 30000 | Longest single turn |
 | `voice.maxChars`, `voice.maxEach` | 400, 12 | Longest sentence, most of one item |
 | `voice.items`, `voice.places`, `voice.samples` | sample data | What people can ask for, and the example buttons |
+| `voice.others` | word list | Things Rosie knows but can't get. She says so instead of staying silent |
 | `voice.replyWords` | word lists | Words that point at something in a text reply |
 | `voice.never`, `voice.emergency`, `voice.rules` | word lists | Always refused; stop and say call 911; cannot be changed by voice |
 | `voice.rides` | 6 to 21, 30, 60 | Ride hours, minutes early, minutes until the ride home |

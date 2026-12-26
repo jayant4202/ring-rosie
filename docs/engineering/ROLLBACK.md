@@ -12,7 +12,7 @@
 | Hide in-app voice | Set `voice.on` to `false` in `public/config.js` and push | The phone journey still works |
 | Hide the scam call | Set `flags.scamCall` to `false` | |
 
-0.3.0 is the first hosted version. 0.4.0 can return to it.
+0.3.0 is the first hosted version. Each later version can return to the one before it.
 
 ## Which side to roll back
 

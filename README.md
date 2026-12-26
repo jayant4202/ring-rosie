@@ -2,7 +2,7 @@
 
 An AI agent that runs errands for an older parent. The parent phones Rosie, or the family talks to her in the app. A son or daughter approves the spending by text.
 
-**Prototype, version 0.4.0.** People, prices, calls, texts and orders are samples. Rosie follows fixed language rules here, not a live AI model. Nothing is ordered and no payment is taken.
+**Prototype, version 0.4.1.** People, prices, calls, texts and orders are samples. Rosie follows fixed language rules here, not a live AI model. Nothing is ordered and no payment is taken.
 
 **Live:** https://ring-rosie.apps.jayantgoswami.com
 
@@ -27,18 +27,18 @@ Then open http://localhost:8813. This uses the real Worker code, so headers and 
 
 ## Change it
 
-Prices, people, scripts, words, limits and timing are all in `public/config.js`. Hosting settings are in `wrangler.jsonc`. Both are described in [Setup](docs/SETUP.md).
+Prices, people, scripts, words, limits and timing are all in `public/config.js`. Hosting settings are in `wrangler.jsonc`. Both are described in [Setup](docs/engineering/SETUP.md).
 
-## Documents
+## Documentation
 
-| Topic | Document |
+Start at [docs/](docs/README.md).
+
+| You want | Read |
 |---|---|
-| Put it online, step by step | [Deployment](docs/DEPLOYMENT.md) |
-| How it works, and the proposed product | [Architecture](docs/ARCHITECTURE.md) |
-| Settings | [Setup](docs/SETUP.md) |
-| Running it day to day | [Operations](docs/OPERATIONS.md), [Observability](docs/OBSERVABILITY.md), [Rollback](docs/ROLLBACK.md) |
-| Quality | [Testing](docs/TESTING.md), [Issues](docs/ISSUES.md), [Security](SECURITY.md) |
-| Plans and history | [Roadmap](docs/ROADMAP.md), [Version history](docs/VERSION-HISTORY.md), [Changelog](CHANGELOG.md) |
-| Fonts and pictures | [Sources](docs/SOURCES.md) |
+| The product: plans, priorities and reasons | [Product](docs/product/README.md) |
+| To build, run or review it | [Engineering](docs/engineering/README.md) |
+| What changed | [CHANGELOG](CHANGELOG.md) |
+| How it is protected | [SECURITY](SECURITY.md), [PRIVACY](PRIVACY.md) |
+| Where the pictures, icons and fonts come from | [SOURCES](SOURCES.md) |
 
 All rights reserved. See [LICENSE](LICENSE).

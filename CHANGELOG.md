@@ -1,6 +1,32 @@
 # Changelog
 
-## 0.4.0 (not yet released)
+## 0.4.1 - 2026-12-26
+
+A deliberate attempt to break 0.4.0 found these faults. Each has a test.
+
+### Fixed
+- Safety: "yes?" approved spending. A reply that ends in a question mark is now answered with the prices.
+- Safety: common ways of describing an emergency, such as "I smell gas" or "I can't get up", were missed. So were scam requests for dollars, bank cards and codes.
+- A pause after "milk and" ended the turn and lost the rest. This also failed CI on 0.4.0.
+- The last screen could say groceries were ordered when nobody had approved them.
+- Back got stuck on the pricing screen.
+- Changing the list after the text was sent could still show, and approve, the old order.
+- Leaving the conversation while Rosie answered caused an error.
+- "Ten thirty" was heard as 10am. A second ride replaced the first without a word.
+- Items were lost or wrong: "orange juice and milk", "almond milk", "how much is milk?", "half a dozen eggs", "another milk".
+- Many natural ways to say yes, no or "that's all" were not understood.
+- A name such as `$&` was shown wrongly.
+- The Privacy link was too small to tap easily.
+
+### Added
+- `voice.midMs` and `voice.others` settings.
+- 112 rule tests and 10 browser tests.
+- `docs/README.md`, an index for each section, `PRIVACY.md`, a decisions page and `npm run check:docs`, also in CI.
+
+### Changed
+- Documents moved to `docs/product/` and `docs/engineering/`, the layout every project now shares. `SOURCES.md` is at the root.
+
+## 0.4.0 - 2026-12-26
 
 ### Added
 - Theme picker: Dark (default), Light and System, remembered in the browser, as on jayantgoswami.com.

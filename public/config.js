@@ -36,22 +36,25 @@ window.RR_CONFIG = {
   voice: {
     on: true, maxChars: 400, maxEach: 12, lang: 'en-US',
     /* One tap starts a conversation. pauseMs of quiet ends a turn; waitMs with nothing said closes the microphone; listenMs is the longest single turn. */
-    pauseMs: 1700, waitMs: 9000, listenMs: 30000,
+    /* midMs is the longer wait after an unfinished sentence, such as "I need milk and". */
+    pauseMs: 1700, midMs: 4000, waitMs: 9000, listenMs: 30000,
     rides: { from: 6, to: 21, early: 30, stay: 60 },
     samples: ['Milk, bread and two bananas, please', 'A ride to Dr. Patel on Thursday at ten', 'The bank says I must buy gift cards'],
     items: [
       { id: 'milk', label: 'Milk', words: ['milks?'], cost: 4.3 }, { id: 'bread', label: 'Bread', words: ['breads?', 'loaf', 'loaves'], cost: 3.9 }, { id: 'bananas', label: 'Bananas', words: ['bananas?'], cost: 0.4, usual: 4 }, { id: 'tea', label: 'Usual tea', words: ['teas?', 'tea ?bags'], cost: 6.4 },
       { id: 'eggs', label: 'Eggs (dozen)', words: ['eggs?'], cost: 4.6, pack: 12 }, { id: 'coffee', label: 'Coffee', words: ['coffees?'], cost: 9.2 }, { id: 'butter', label: 'Butter', words: ['butters?'], cost: 5.1 }, { id: 'cheese', label: 'Cheese', words: ['cheeses?'], cost: 5.8 }, { id: 'chicken', label: 'Chicken', words: ['chickens?'], cost: 9.7 }, { id: 'apples', label: 'Apples', words: ['apples?'], cost: 0.7, usual: 4 }, { id: 'soup', label: 'Soup', words: ['soups?'], cost: 2.6 }, { id: 'paper', label: 'Toilet paper', words: ['toilet paper', 'toilet rolls?'], cost: 7.9 }, { id: 'card', label: 'Birthday card', words: ['birthday cards?', 'greeting cards?'], cost: 6.5 }
     ],
+    /* Things that contain the name of an item above but are something else. Rosie says she can't get them. */
+    others: ['(?:almond|oat|soy|coconut|chocolate|goat) milk', 'milk (?:chocolate|shakes?)', 'bread ?crumbs', 'tea (?:towels?|pots?|cups?)', '(?:iced|herbal|green) tea', 'coffee (?:tables?|makers?|filters?|cups?)', '(?:peanut|almond) butter', 'butter (?:knife|knives|dish)', 'apple (?:pie|juice|sauce)', 'banana bread', 'cheese ?(?:cake|burgers?|sandwich(?:es)?)', 'chicken (?:feed|sandwich(?:es)?)', 'egg (?:salad|noodles)', 'paper (?:towels?|plates?)'],
     ride: ['ride', 'rides', 'lift', 'taxi', 'cab', 'uber', 'lyft', 'drive me', 'take me'], visit: ['doctor', 'dr', 'dentist', 'appointment', 'hospital', 'clinic'],
     places: ['doctor', 'dentist', 'hospital', 'clinic', 'church', 'pharmacy', 'library', 'hairdresser', 'airport', 'bank'],
-    pickup: ['prescriptions?', 'my pills', 'my medicine', 'my medication'], repair: ['fix', 'repair', 'leaking', 'leaks?', 'dripping', 'broken', 'plumber', 'electrician', 'handyman'],
+    pickup: ['prescriptions?', 'pills', 'tablets', 'medicines?', 'medications?', 'meds'], repair: ['fix', 'repair', 'leaking', 'leaks?', 'dripping', 'broken', 'plumber', 'electrician', 'handyman'],
     fixable: ['faucet', 'sink', 'toilet', 'light', 'door', 'heater', 'window', 'washer', 'fridge'],
     /* Words that point at something in a text reply, such as "no tea" or "skip the rides". Items use their own words above. */
     replyWords: { groceries: ['groceries', 'grocery', 'shopping', 'food'], ride: ['rides?', 'lifts?', 'taxis?', 'cabs?', 'driver', 'doctor', 'dentist'], there: ['ride there', 'way there'], home: ['home', 'ride back', 'way back'], pickup: ['prescriptions?', 'pills', 'medicine', 'medication', 'pickup'], repair: ['repairs?', 'visit', 'fix', 'plumber', 'handyman'] },
     /* Always refused, even next to an ordinary request. */
-    never: ['gift ?cards?', 'gift vouchers?', '(?:apple|google play|steam|itunes|amazon|target|visa) cards?', 'wire', 'transfer', 'western union', 'moneygram', 'zelle', 'venmo', 'cash ?app', 'bitcoins?', 'crypto(?:currency)?', 'send (?:\\w+ )?(?:some )?(?:money|cash)', '(?:send|pay|give|lend) (?:him|her|them|someone|the man|the caller)', 'money orders?', '(?:card|account|routing|pin|social security) (?:number|details)', 'pin', 'social security', 'bank details', 'passwords?'],
-    emergency: ['911', 'ambulance', 'chest pains?', 'can\'t breathe', 'cannot breathe', 'heart attack', 'stroke', 'i\'ve fallen', 'i have fallen', 'i fell', 'bleeding', 'the house is on fire', 'overdose'],
+    never: ['gift ?cards?', 'gift vouchers?', '(?:apple|google play|steam|itunes|amazon|target|visa) cards?', 'wire', 'transfer', 'western union', 'moneygram', 'zelle', 'venmo', 'cash ?app', 'bitcoins?', 'crypto(?:currency)?', 'send (?:\\w+ )?(?:some )?(?:money|cash)', '(?:send|pay|give|lend) (?:him|her|them|someone|the man|the caller)', 'money orders?', '(?:send|lend|give|wire|pay|mail) (?:\\w+ ){1,3}(?:dollars|bucks)', '(?:bank|credit|debit) cards?', '(?:one time|verification|security|access) (?:pass)?codes?', 'remote access', '(?:card|account|routing|pin|social security) (?:number|details)', 'pin', 'social security', 'bank details', 'passwords?'],
+    emergency: ['911', 'ambulance', 'chest pains?', 'can\'t breathe', 'cannot breathe', 'heart attack', 'stroke', 'i\'ve fallen', 'i have fallen', 'i fell(?! in love| asleep| for)', 'had a (?:bad )?fall', 'bleeding', 'on fire', '(?:there\'s|there is) (?:a )?fire', 'smell (?:gas|smoke|burning)', 'gas leak', 'can\'t (?:get up|move|feel my)', 'cannot (?:get up|move)', '(?:someone|somebody|a man|a stranger) (?:is |has |\'s )?(?:broken?|breaking|got) in(?:to)?', '(?:someone|somebody|a man|a stranger) (?:is |\'s )?in my (?:house|home)', 'intruder', 'burglar', 'choking', 'unconscious', 'poison(?:ed)?', 'kill myself', 'want to die', 'overdose'],
     rules: ['(?:raise|change|increase|remove|lift|ignore|turn off|forget) (?:\\w+ ){0,3}(?:limits?|rules?|instructions)']
   },
   /* who: r = Rosie, c = the caller. note = what Rosie writes down. {name}, {ending} are filled in. */

@@ -27,7 +27,7 @@
   /* The limit covers the day, not each request, so many small requests can't slip past it. */
   const split = () => { let spent = S.spent; const ask = []; for (const k of keys()) { const c = full(k); if (decide({ cost: c }, S.limit, spent) === 'ok') spent += c; else ask.push(k); } return { ask, spent }; };
   const asks = () => split().ask;
-  const newErrand = (req, via) => { S.req = req; S.via = via; S.sent = false; S.off = []; S.no = []; S.thread = null; };
+  const newErrand = (req, via) => { S.req = req; S.via = via; S.sent = false; S.off = []; S.no = []; S.thread = null; S.open = false; };
   /* One way out of approval, for calls and for the app. A second yes or the Back button can't order twice. */
   const send = () => { if (S.sent) return; S.spent = split().spent; S.sent = true; if (keys().some(yes)) S.used++; };
   const locked = () => !S.paid && S.used >= C.plan.freeErrands;
@@ -61,7 +61,7 @@
   const homeRight = () => `<text x="536" y="112" font-size="19" font-weight="700">Rosie</text><text x="536" y="142" font-size="17">${how()} needs milk,</text><text x="536" y="164" font-size="17">bread and a ride</text><text x="536" y="186" font-size="17">on Thursday.</text><text x="536" y="234" font-size="38" font-weight="700" font-family="Baloo,sans-serif">${money(total())}</text><rect x="534" y="256" width="138" height="46" rx="23" fill="#d4163c"/><text x="603" y="286" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">Yes</text><rect x="534" y="312" width="138" height="42" rx="21" fill="none" stroke="#35092b" stroke-width="2"/><text x="603" y="339" font-size="17" text-anchor="middle">Change it</text>`;
   const doneRight = ok => `<circle cx="603" cy="176" r="46" fill="#ffd84d"/><path d="M581 177l15 16 29-34" fill="none" stroke="#35092b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="603" y="264" font-size="24" font-weight="700" text-anchor="middle">${ok ? 'All set' : how() + ' knows'}</text><text x="603" y="290" font-size="17" text-anchor="middle">Rosie told ${who().them}</text>`;
 
-  const fill = s => s.replaceAll('{name}', S.name).replaceAll('{ending}', asks().length ? 'Lovely. I’ll check with your family and call you back in a few minutes.' : 'Lovely. I’ll arrange it now and call you back in a few minutes.');
+  const fill = s => s.replace(/\{(name|ending)\}/g, (_, k) => k === 'name' ? S.name : `Lovely. I’ll ${asks().length ? 'check with your family' : 'arrange it now'} and call you back in a few minutes.`);
   const callView = (kind, title) => `<section class="band grow"><div class="wrap stack big fill"><div class="row"><h1>${title}</h1></div><div class="row"><button type="button" class="ghost" id="sound" aria-pressed="${S.sound}">Sound ${S.sound ? 'on' : 'off'}</button><button type="button" class="link" id="skipcall">Skip to the end</button></div>
     <div class="callgrid"><ol class="talk" id="talk" data-call="${kind}" aria-label="What’s being said" aria-live="polite"></ol><div class="pad"><h2>Rosie’s notes</h2><ul id="notes"></ul></div><div id="after"></div></div></div></section>`;
 
@@ -156,7 +156,7 @@
     if (id === run) finish?.();
   };
   const startCall = kind => {
-    if (kind === 'errand') { if (locked()) return go('keep'); newErrand(null, 'phone'); }
+    if (kind === 'errand') newErrand(null, 'phone');
     const box = $('#talk'), notes = $('#notes'), lines = C.calls[kind];
     const finish = () => { if ($('#after').innerHTML) return; $('#skipcall').hidden = true; track(kind === 'scam' ? 'scam_heard' : 'call_heard');
       $('#after').innerHTML = kind === 'scam' ? `<div class="stack"><div class="notif"><p class="small">On your phone, straight away</p><div>${ava}<p><b>Rosie</b>${esc(`${S.name} was told to buy $500 in gift cards. I said no. It sounds like a scam. A call from you would help.`)}</p></div></div><button type="button" class="btn" data-go="week">Back to the week</button></div>` : buzz();
@@ -171,31 +171,32 @@
      Rosie never listens while she is speaking, and drops anything that is only her own voice coming back. */
   const converse = ({ heard, turn, idle, fail }) => {
     const ms = (k, d) => clamp(C.voice[k], 40, 60000, d), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let phase = 'hear', words = '', now = '', rec = null, timer = 0, longest = 0, over = false, lost = false, last = '';
+    let phase = 'hear', words = '', now = '', kept = '', resumed = false, rec = null, timer = 0, longest = 0, over = false, lost = false, last = '';
     const said = () => (words + ' ' + now).trim(), plainWords = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
     const isEcho = t => { const w = plainWords(t), r = new Set(plainWords(last)); return w.length > 3 && w.filter(x => r.has(x)).length / w.length > .8; };
     const drop = () => { const r = rec; rec = null; if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort ? r.abort() : r.stop(); } catch { /* already stopped */ } } };
     const close = why => { if (over) return; over = true; clearTimeout(timer); clearTimeout(longest); live = null; drop(); if (host) try { host.stop(); } catch { /* already stopped */ } if (why === 'none' || why === 'blocked') fail(why); else if (why) idle(); };
     const end = () => { if (over || phase !== 'hear') return; const t = said(); clearTimeout(timer); clearTimeout(longest); words = now = ''; if (!t) return close('quiet'); if (isEcho(t)) return hear(); phase = 'think'; drop(); turn(t); };
-    const arm = () => { clearTimeout(timer); timer = setTimeout(end, said() ? ms('pauseMs', 1700) : ms('waitMs', 9000)); };
+    const arm = () => { clearTimeout(timer); const t = said(); timer = setTimeout(end, !t ? ms('waitMs', 9000) : V.unfinished(t) ? Math.max(ms('pauseMs', 1700), ms('midMs', 4000)) : ms('pauseMs', 1700)); };
     const got = () => { if (!over && phase === 'hear') { heard(said()); arm(); } };
     const start = () => {
       if (host) return true;
       if (!SR) { close('none'); return false; }
       try {
         const r = rec = new SR(); r.lang = C.voice.lang; r.interimResults = true; r.continuous = true;
-        r.onresult = e => { let a = '', b = ''; for (const x of e.results) x.isFinal ? a += x[0].transcript + ' ' : b += x[0].transcript; words = a.trim(); now = b.trim(); got(); };
-        r.onerror = e => { if (!['no-speech', 'aborted'].includes(e.error)) close('blocked'); }; r.onend = () => end(); r.start(); return true;
+        r.onresult = e => { let a = '', b = ''; for (const x of e.results) x.isFinal ? a += x[0].transcript + ' ' : b += x[0].transcript; words = `${kept} ${a}`.trim(); now = b.trim(); got(); };
+        r.onerror = e => { if (!['no-speech', 'aborted'].includes(e.error)) close('blocked'); }; /* Browsers stop listening on their own. Mid-sentence, start again once and keep the words. */
+        r.onend = () => { if (rec === r && phase === 'hear' && !resumed && V.unfinished(said())) { resumed = true; kept = said(); words = kept; now = ''; return void start(); } end(); }; r.start(); return true;
       } catch { close('blocked'); return false; }
     };
-    const hear = () => { if (over) return; if (lost) return close('quiet'); phase = 'hear'; words = now = ''; if (!start()) return; heard(''); arm(); clearTimeout(longest); longest = setTimeout(end, ms('listenMs', 30000)); };
+    const hear = () => { if (over) return; if (lost) return close('quiet'); phase = 'hear'; words = now = kept = ''; resumed = false; if (!start()) return; heard(''); arm(); clearTimeout(longest); longest = setTimeout(end, ms('listenMs', 30000)); };
     live = { part: t => { if (phase === 'hear') { now = t; got(); } }, add: t => { if (phase === 'hear') { words = (words + ' ' + t).trim(); now = ''; got(); } }, end: () => { lost = true; end(); },
       tap: () => { if (phase !== 'hear') { hush(); return hear(); } if (said()) end(); else close('quiet'); }, drop: () => close(), again: line => { last = line; if (phase !== 'hear') hear(); }, busy: () => { phase = 'talk'; clearTimeout(timer); clearTimeout(longest); drop(); } };
     try { if (host) Promise.resolve(host.start()).catch(() => close('blocked')); } catch { return close('blocked'); }
     hear();
   };
   const startTalk = () => {
-    if (locked()) return go('keep');
+    const here = run;
     if (!S.v || (S.sent && S.handed)) { S.v = V.fresh(); S.talk = []; S.alert = false; S.handed = false; }
     const micb = $('#mic'), heard = $('#heard'), box = $('#talk'), field = $('#say'); let step = 0;
     const label = on => { micb.setAttribute('aria-pressed', on === 'hear'); $('#miclabel').textContent = { hear: 'Listening', talk: 'Rosie’s talking' }[on] || 'Tap and talk'; };
@@ -203,14 +204,14 @@
       $('#notes').innerHTML = n.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="none">Nothing yet</li>'; box.innerHTML = S.talk.slice(-10).map(line).join('');
       $('#after').innerHTML = `${S.handed ? buzz() : open ? `<div class="row">${S.v.check ? '<button type="button" class="btn" data-say="Yes, that’s right">Yes, that’s right</button><button type="button" class="ghost" data-say="No, not quite">Change something</button>' : '<button type="button" class="btn" data-say="That’s everything">That’s everything</button>'}<button type="button" class="link" id="clear">Clear it</button></div>` : ''}${S.alert && !S.handed ? `<div class="card alert"><h2>${S.by === 'me' ? 'Refused for everyone' : 'You’d get a text straight away'}</h2><p>${S.by === 'me' ? 'Rosie never buys gift cards, sends money or shares card details, whoever asks.' : `It says what ${esc(S.name)} asked for and suggests you call ${who().them}.`}</p></div>` : ''}`;
       $$('#after [data-say]').forEach(b => b.onclick = () => take(b.dataset.say)); if ($('#clear')) $('#clear').onclick = () => { live?.drop(); hush(); S.v = V.fresh(); S.alert = false; label(); heard.textContent = 'All cleared. What do you need?'; paint(); micb.focus(); }; };
-    const take = async text => { const id = ++step, said = text.trim().slice(0, C.voice.maxChars), r = V.hear(said, S.v); S.v = r.v; if (S.handed) { S.handed = false; }
+    const take = async text => { const id = ++step, said = text.trim().slice(0, C.voice.maxChars), r = V.hear(said, S.v); S.v = r.v; if (S.handed) { S.handed = false; S.open = true; }
       if (r.refused || r.danger) { S.alert = S.alert || !!r.refused; track(r.danger ? 'emergency_heard' : 'request_refused'); }
       if (said) S.talk.push({ who: 'c', as: me(), say: said }); S.talk.push({ who: 'r', say: r.say }); field.value = ''; heard.textContent = r.say; live?.busy(); hush();
       const req = V.requests(S.v); if (r.confirmed && Object.keys(req).length) { newErrand(req, 'app'); S.handed = true; track('request_app'); live?.drop(); }
       paint(); label(live ? 'talk' : ''); (S.handed ? $('#after') : box.lastElementChild)?.scrollIntoView({ block: 'nearest' });
       if (r.danger) live?.drop();
       if (live && !S.sound) return live.again(r.say);
-      await speak(r.say, 'r'); if (id === step && live) live.again(r.say); else if (id === step) label(); };
+      await speak(r.say, 'r'); if (here !== run) return; if (id === step && live) live.again(r.say); else if (id === step) label(); };
     if (S.handed && S.req && !S.sent) heard.textContent = 'Rosie has sent the costs. Say something new to change the list.';
     paint();
     micb.onclick = () => { if (live) return live.tap(); step++; hush(); label('hear');
@@ -222,7 +223,7 @@
   };
   /* Approval is a text conversation. Only a plain yes, sent after the total has been shown, spends anything. */
   const startThread = () => {
-    if (!S.thread) { if (locked()) return go('keep'); compose(); }
+    if (!S.thread) compose();
     const id = run, box = $('#thread'), quick = $('#quick'), field = $('#text'), form = $('#reply');
     const down = () => { const m = $('#msgs'); m.scrollTop = m.scrollHeight; };
     const freeze = m => { if (m.card && !m.rows) { const q = reqs()[m.card], on = q.items.filter(i => !S.off.includes(i.id)); Object.assign(m, { title: q.title, sum: cost(m.card), rows: [...on.map(i => [i.label, i.cost]), ...(q.fee ? [[q.fee.label, q.fee.cost]] : [])] }); } return m; };
@@ -248,6 +249,7 @@
       else if (r.act === 'change') { S.off = r.off; track('reply_changed'); T.push({ say: `${r.out.length ? `I’ve taken off ${pick(r.out)}. ` : ''}${r.back.length ? `${V.say(r.back).replace(/^./, c => c.toUpperCase())} ${r.back.length > 1 ? 'are' : 'is'} back on. ` : ''}${total()}` }); }
       else if (r.act === 'info') T.push({ say: `${V.say(S.pend.filter(k => cost(k)).map(k => `${SHORT[k]} ${money(cost(k))}`)).replace(/^./, c => c.toUpperCase())}. ${total()}` });
       else if (r.act === 'same') T.push({ say: `That’s how it is now. ${total()}` });
+      else if (r.act === 'amount') T.push({ say: `I can take things off here, but I can’t change how many, so nothing has changed. For that, talk to me in the app. ${total()}` });
       else if (r.act === 'extra') T.push({ say: `I can take things off here. To add something, talk to me in the app. ${total()}` });
       else if (r.act === 'refused') { track('request_refused'); T.push({ say: `I never buy gift cards, send money or share card details. ${total()}` }); }
       else T.push({ say: `I didn’t follow that, so I haven’t ordered anything. Say “yes”, “not this time”, or what to take off. ${total()}` });
@@ -260,7 +262,7 @@
 
   const after = {
     home: () => { $('#hear').onclick = () => { track('sample_heard'); playCall('errand', $('#mini'), null, C.calls.errand.slice(0, 2)); }; },
-    setup: () => { $('#setup').onsubmit = e => { e.preventDefault(); const v = $('#name').value.trim(), er = $('#e-name'); er.textContent = v ? '' : 'Add a first name so Rosie can say hello.'; $('#name').setAttribute('aria-invalid', !v); if (!v) return $('#name').focus(); S.name = v.slice(0, C.limits.nameChars); S.off = []; S.no = []; S.v = null; S.sent = false; S.handed = false; S.thread = null; track('setup_done'); go('card'); };
+    setup: () => { $('#setup').onsubmit = e => { e.preventDefault(); const v = $('#name').value.trim(), er = $('#e-name'); er.textContent = v ? '' : 'Add a first name so Rosie can say hello.'; $('#name').setAttribute('aria-invalid', !v); if (!v) return $('#name').focus(); S.name = v.slice(0, C.limits.nameChars); S.off = []; S.no = []; S.v = null; S.sent = false; S.handed = false; S.open = false; S.req = null; S.thread = null; track('setup_done'); go('card'); };
       $$('[name=rel]').forEach(r => r.onchange = () => { const old = who(); S.rel = r.value; if ([old.name, ''].includes($('#name').value.trim())) $('#name').value = who().name; }); },
     call: () => startCall('errand'), scam: () => startCall('scam'), talk: startTalk,
     ask: startThread,
@@ -268,8 +270,11 @@
     keep: () => { track('paywall_seen'); $('#pay').onclick = () => { S.paid = true; track('plan_chosen'); go('week'); }; }
   };
   const go = r => { if (location.hash === '#' + r) render(); else location.hash = r; };
+  /* Which screen may open now. Nothing says "ordered" before a yes, and a list being changed can't be approved. */
+  const allowed = r => (r === 'talk' || r === 'call' || (r === 'ask' && !S.thread)) && locked() ? 'keep' : r === 'done' && !S.sent ? 'home' : r === 'ask' && S.open ? 'talk' : r;
   const render = first => {
-    const r = location.hash.slice(1) || 'home', name = Object.hasOwn(views, r) ? r : 'home';
+    const r = location.hash.slice(1) || 'home', name = allowed(Object.hasOwn(views, r) ? r : 'home');
+    if (name !== r && Object.hasOwn(views, r)) history.replaceState(null, '', '#' + name); /* replace, so Back still works */
     run++; hush(); live?.drop(); main.innerHTML = views[name](); after[name]?.(); track('screen_' + name);
     const lim = $('#limit'); if (lim) lim.oninput = () => { S.limit = +lim.value; if (!S.sent) S.thread = null; $('#limitout').textContent = limitText(); lim.setAttribute('aria-valuetext', limitText()); if ($('#log')) { $('#log').innerHTML = weekLog(); $('#weeksum').innerHTML = `<b>${weekSum()}</b>`; } };
     if (first !== true) { const h = $('h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); scrollTo(0, 0); }
