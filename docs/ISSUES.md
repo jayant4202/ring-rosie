@@ -4,7 +4,8 @@
 |---|---|---|
 | 1 | Voices differ by device and may be missing. The text always shows | Known |
 | 2 | "First errand", days and times are sample wording, not calculated | Known |
-| 3 | No GitHub repository or hosting yet | Open, [DEPLOYMENT.md](DEPLOYMENT.md) |
+| 3 | No GitHub repository or hosting yet | Done, live since 2026-12-26 |
+| 12 | The first smoke run failed because the push came before Cloudflare was connected | Closed. The same checks passed against the live site afterwards |
 | 4 | Name, trademark and web address not checked | Open |
 | 5 | Call minutes, human help, conversion and customer loss are assumptions | Open, needs a pilot |
 | 6 | Rosie understands a fixed list of items and phrases, not open speech | Known, a live model replaces it |

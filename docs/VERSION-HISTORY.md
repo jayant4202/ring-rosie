@@ -1,6 +1,14 @@
 # Version history
 
-## 0.3.0 (not yet released)
+## 0.4.0 (not yet released)
+
+- **What people get:** a choice of Dark, Light or System, kept for the next visit. The site opens dark, like the portfolio it is linked from.
+- **Why now:** the portfolio's prototype contract requires it before a prototype is linked.
+- **Optimised:** the picker is SignalDesk's file, unchanged, so there is one version to maintain. The card snippet and image were removed from this repository because the portfolio owns them.
+- **Quality:** 132 rule and Worker tests and 155 browser runs pass. Accessibility passes on every screen in both themes.
+- **Rollback:** return to 0.3.0 in Cloudflare (Deployments → 0.3.0 → Rollback), then revert the commit. The picker disappears and the site follows the device again. A saved theme choice stays in the visitor's browser and does nothing. No data, secrets or portfolio change is affected.
+
+## 0.3.0 (2026-12-26)
 
 - **What people get:** a natural conversation. They can ask for several things, pause, and finish with "that's everything". The family then gets a text they answer in their own words, instead of a form.
 - **Safer:** an approval counts only for a total the family has seen. "Yes, but no tea" changes the order and asks again.

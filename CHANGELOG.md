@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.3.0 (not yet released)
+## 0.4.0 (not yet released)
+
+### Added
+- Theme picker: Dark (default), Light and System, remembered in the browser, as on jayantgoswami.com.
+- Four theme tests in every browser setup.
+
+### Changed
+- The site opens dark. Before, it followed the device.
+- The "nothing here" page uses the site's design and theme.
+
+### Removed
+- The portfolio card snippet and preview image. The portfolio repository now holds both.
+
+## 0.3.0 - 2026-12-26
 
 ### Added
 - Approval by text: Rosie texts the items, prices and total, and the family answers in words or with a quick reply.

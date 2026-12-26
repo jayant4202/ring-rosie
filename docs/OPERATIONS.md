@@ -6,7 +6,7 @@
 | Default branch | `ring-rosie-main`, deployed on every push |
 | Health | `/api/health`: `ok`, `off` (switched off) or `down` (503) |
 | Data, secrets, paid services | None |
-| Status | Not deployed yet. Follow [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Status | Live since 2026-12-26 at 0.3.0 |
 
 ## Releases
 
@@ -29,7 +29,7 @@ Cloudflare deploys without waiting for CI. If CI fails, roll back.
 
 ## Limits and cost
 
-The free Workers plan has a daily request limit, shared by every Worker in the account. One visit is about nine requests, because the Worker serves each file. If the limit is reached, visitors see an error until it resets; there is no charge.
+The free Workers plan has a daily request limit, shared by every Worker in the account. One visit is about ten requests, because the Worker serves each file. If the limit is reached, visitors see an error until it resets; there is no charge.
 
 ## Routine
 

@@ -15,6 +15,7 @@ flowchart LR
 | `public/config.js` | Every price, person, script, word list, limit and timing |
 | `public/voice.js` | What a sentence means. Pure functions with no screen or network access |
 | `public/app.js` | Screens, call player, conversation, text thread, spending rule |
+| `public/theme.js` | Theme picker, copied from SignalDesk. Runs before the page is drawn |
 | `src/index.js` | Serves `public/`, adds security headers, reports health, obeys `SITE_ON` |
 | `src/lib/trace.js` | Trace ID (W3C `traceparent`) and the log line |
 | `scripts/serve.mjs` | Runs the same Worker locally without Cloudflare |

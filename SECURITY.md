@@ -4,7 +4,7 @@ Report a problem privately to the repo owner, not in a public issue.
 
 ## What this prototype holds
 
-Nothing. It has no accounts, database, secrets, cookies or browser storage. The page makes no network calls after loading.
+No visitor data. It has no accounts, database, secrets or cookies. The browser stores one word, the chosen theme, only after someone picks one. The page makes no network calls after loading.
 
 | Threat | Protection | Checked by |
 |---|---|---|

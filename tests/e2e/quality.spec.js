@@ -6,7 +6,7 @@ import { go, main, phoneCall, reply, setup, type } from "./helpers.js";
 const SCREENS = ["home", "talk", "setup", "card", "call", "ask", "done", "keep", "week", "scam", "pricing", "privacy"];
 const settle = async (page, s) => { await go(page, s); await expect(page.locator("main h1")).toBeVisible(); if (["call", "scam"].includes(s)) await page.locator("#skipcall").click(); if (s === "ask") await expect(page.locator("#quick button").first()).toBeVisible(); await page.waitForTimeout(350); };
 for (const colorScheme of ["light", "dark"]) test(`E2E-40 accessibility on every screen, ${colorScheme}`, async ({ page }) => {
-  test.setTimeout(90_000); await page.emulateMedia({ colorScheme, reducedMotion: "reduce" }); await setup(page); await page.goto("/");
+  test.setTimeout(90_000); await page.emulateMedia({ reducedMotion: "reduce" }); await page.addInitScript((t) => localStorage.setItem("theme", t), colorScheme); await setup(page); await page.goto("/");
   for (const s of SCREENS) { await settle(page, s); if (s === "talk") { await type(page, "milk and gift cards"); await type(page, "that's all"); } const r = await new AxeBuilder({ page }).analyze(); expect(r.violations.map((v) => `${s} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]); }
 });
 test("E2E-41 nothing scrolls sideways from 320 px", async ({ page }) => {

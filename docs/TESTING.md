@@ -21,7 +21,22 @@
 | API-01 to 08 | Worker behaviour |
 | E2E-01 to 10 | Hands-free conversation, silence, interruption, echo, no microphone, leaving, parent talking, odd input, changed list, daily limit |
 | E2E-20 to 28 | Phone journey, changing the order by text, refusal, empty order, double yes, early yes, partial limit, scam reply, unknown address |
+| E2E-50 to 53 | Theme: dark first, choice kept, system follows the device, keyboard, open tabs in step |
 | E2E-40 to 44 | Accessibility, 320 to 1440 px, keyboard, headers and 404s, no outside requests or cookies |
+
+## Results for 0.4.0, 26 December 2026
+
+| Check | Result |
+|---|---|
+| Rule and Worker tests | 132 of 132 passed |
+| Browser journeys, 31 in 5 setups | 155 of 155 passed |
+| Accessibility, 12 screens, theme menu and 404 page, both themes | No issues |
+| Cloudflare local runtime, 27 live checks | 27 of 27 passed |
+| Lighthouse, home and voice screens, phone settings | 100 speed, 100 accessibility, 100 best practices, 91 search (see 0.3.0) |
+
+**Also checked on the live 0.3.0 site:** 27 of 27 smoke checks including the certificate, commit `99f9737`, and every CI job (build, secret scan, static analysis, tests, browsers, Lighthouse) green.
+
+**Not tested in 0.4.0:** a real microphone or voice, real phones, screen readers.
 
 ## Results for 0.3.0, 26 December 2026, on the development Mac
 
@@ -42,15 +57,16 @@
 
 | Item | Status | Evidence |
 |---|---|---|
-| Security headers | Partial | Pass on Cloudflare's local runtime; live check pending |
-| No secret in the code | Partial | None used; pattern search clean; gitleaks runs in CI |
+| Security headers | Pass | Live smoke test |
+| No secret in the code | Pass | gitleaks in CI |
 | Spend ceiling and rate limits | Not needed | No paid service is called |
 | Turnstile on the first paid action | Not needed | There is no paid action |
 | Personal data | Pass | None stored; Privacy page included |
 | Threat model | Pass | SECURITY.md |
-| Card on the portfolio | Pending | Ready to paste, DEPLOYMENT.md step 8 |
+| Theme picker | Pass | E2E-40, 50 to 53 |
+| Card on the portfolio | Pending | Prepared for portfolio 2.3.0 |
 | Portfolio changelog and roadmap | Pending | With the card |
-| Phone and VPN check | Pending | Owner, after hosting |
+| Phone and VPN check | Owner to confirm | |
 | Portfolio tests for the card | Pending | With the card |
 | Rollback plan | Partial | Done here; portfolio side comes with the card |
 

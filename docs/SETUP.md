@@ -73,4 +73,6 @@ git config core.hooksPath .githooks
 | `voice.never`, `voice.emergency`, `voice.rules` | word lists | Always refused; stop and say call 911; cannot be changed by voice |
 | `voice.rides` | 6 to 21, 30, 60 | Ride hours, minutes early, minutes until the ride home |
 
+**Default theme:** `data-default-theme` on `<html>` in `public/index.html` and in `src/lib/http.js`: `dark` (default), `light` or `system`. It is read before the page is drawn, so it cannot live in `config.js`.
+
 Browsers allow the microphone only on https or localhost.

@@ -13,11 +13,11 @@
 
 Targets are assumptions until the pilot.
 
-## Now: show the journey (0.3.x)
+## Now: show the journey (0.4.x)
 
 | Item | Why | Done when |
 |---|---|---|
-| Host the prototype and link it from the portfolio | Reviewers can open it without asking | Smoke test passes on the live address |
+| Link the hosted prototype from the portfolio | Reviewers can open it without asking | The Demos card is live and its tests pass |
 | Try a real microphone on iPhone, Android and laptop | The conversation is the product | Three requests captured on each |
 | Usability test with five parents | Pauses and wording are guesses | Four of five finish without help |
 

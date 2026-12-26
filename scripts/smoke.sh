@@ -30,7 +30,7 @@ expect_header home strict-transport-security "max-age=63072000"
 expect_header home x-content-type-options "nosniff"
 expect_header home permissions-policy "microphone=(self)"
 [[ -z "$(header home set-cookie)" ]] && ok "no cookie" || bad "a cookie was set"
-for a in robots.txt config.js voice.js app.js styles.css favicon.svg fonts/baloo-2.woff2 fonts/atkinson-400.woff2 fonts/atkinson-700.woff2; do expect "GET /$a" "$(fetch a "$BASE/$a")" 200; done
+for a in robots.txt theme.js config.js voice.js app.js styles.css favicon.svg fonts/baloo-2.woff2 fonts/atkinson-400.woff2 fonts/atkinson-700.woff2; do expect "GET /$a" "$(fetch a "$BASE/$a")" 200; done
 
 echo "Refusals (plain 404 or 405, never the home page)"
 for p in /.env /.git/HEAD /wp-login.php /src/index.js /api/nope; do expect "GET $p" "$(fetch p "$BASE$p")" 404; done
