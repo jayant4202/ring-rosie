@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 - 2026-12-27
+
+### Added
+- A Licence page, linked beside Privacy in the footer of every screen.
+- Every test case is listed in `docs/engineering/TESTING.md`. A new test (DOC-01) fails if one is missing.
+- A Tests section in the README.
+
+### Changed
+- The sample phone number is a local one, because toll-free calls cost more per minute.
+
 ## 0.4.1 - 2026-12-26
 
 A deliberate attempt to break 0.4.0 found these faults. Each has a test.

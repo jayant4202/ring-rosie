@@ -1,5 +1,14 @@
 # Version history
 
+## 0.4.2 (2026-12-27)
+
+- **What people get:** the licence terms, one tap from any screen, beside Privacy.
+- **For engineers:** the full test catalogue in one document. It listed ranges such as "E2E-01 to 10" before; now each case has its own line, and a test keeps the list complete.
+- **For the operator:** two new settings, `links.owner` and `links.licence`, and a local sample phone number.
+- **Optimised:** the catalogue can no longer drift from the tests, which removes a manual check from each release. Page code grew by about 1.5 KB for the Licence page.
+- **Quality:** see [TESTING](TESTING.md).
+- **Rollback:** return to 0.4.1 in Cloudflare (Deployments → 0.4.1 → Rollback), then revert the commit. The Licence page and its link disappear; links to `#licence` open the home screen. No data, secrets or portfolio change is affected.
+
 ## 0.4.1 (2026-12-26)
 
 - **What people get:** Rosie waits when a sentence isn't finished, hears times and amounts correctly, and says so when she can't get something.

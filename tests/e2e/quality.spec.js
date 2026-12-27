@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { go, main, phoneCall, reply, setup, type } from "./helpers.js";
 
-const SCREENS = ["home", "talk", "setup", "card", "call", "ask", "done", "keep", "week", "scam", "pricing", "privacy"];
+const SCREENS = ["home", "talk", "setup", "card", "call", "ask", "done", "keep", "week", "scam", "pricing", "privacy", "licence"];
 const settle = async (page, s) => { await go(page, s); await expect(page.locator("main h1")).toBeVisible(); if (["call", "scam"].includes(s)) await page.locator("#skipcall").click(); if (s === "ask") await expect(page.locator("#quick button").first()).toBeVisible(); await page.waitForTimeout(350); };
 for (const colorScheme of ["light", "dark"]) test(`E2E-40 accessibility on every screen, ${colorScheme}`, async ({ page }) => {
   test.setTimeout(90_000); await page.emulateMedia({ reducedMotion: "reduce" }); await page.addInitScript((t) => localStorage.setItem("theme", t), colorScheme); await setup(page); await page.goto("/");
@@ -12,6 +12,12 @@ for (const colorScheme of ["light", "dark"]) test(`E2E-40 accessibility on every
 test("E2E-41 nothing scrolls sideways from 320 px", async ({ page }) => {
   test.setTimeout(90_000); await setup(page); await page.goto("/");
   for (const width of [320, 390, 768, 1080, 1440]) { await page.setViewportSize({ width, height: 800 }); for (const s of SCREENS) { await go(page, s); await page.waitForTimeout(60); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${s} ${width}`).toBeLessThanOrEqual(0); } }
+});
+test("E2E-45 Privacy and Licence are in the footer of every screen, and the licence files open", async ({ page, request }) => {
+  await setup(page); await page.goto("/"); const foot = page.locator("footer nav");
+  for (const s of SCREENS) { await go(page, s); await expect(foot.getByRole("link")).toHaveText(["Privacy", "Licence"]); }
+  await foot.getByRole("link", { name: "Licence" }).click(); await expect(page.locator("h1")).toHaveText("Licence"); await expect(page.locator("main")).toContainText("proprietary");
+  for (const a of await page.locator("main a[href^=fonts]").all()) expect((await request.get("/" + await a.getAttribute("href"))).status()).toBe(200);
 });
 test("E2E-42 works by keyboard: approve by text and land on the next step", async ({ page }) => { await setup(page); await phoneCall(page); await page.locator("#quick .btn").focus(); await page.keyboard.press("Enter"); const next = page.getByRole("button", { name: "See how Mom is doing" }); await expect(next).toBeFocused(); await page.keyboard.press("Enter"); await expect(page.locator("main h1")).toBeFocused(); });
 test("E2E-43 headers, 404s and health on the real runtime", async ({ request }) => {

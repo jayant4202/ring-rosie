@@ -1,5 +1,7 @@
 # Testing
 
+The one place for how Ring Rosie is tested: the strategy, every test case, and the results of each release. The test code is in [`tests/`](../../tests/).
+
 ## Strategy
 
 | Layer | Tool | Covers | Where |
@@ -11,20 +13,153 @@
 | Speed | Lighthouse | Home and voice screens | `lighthouserc.json` |
 | Live | `scripts/smoke.sh` | The deployed site, after each push and daily | `smoke.yml` |
 
-## Case catalogue
+## Run the tests
 
-| IDs | What must hold |
+| Command | Runs |
 |---|---|
-| TALK-01 to 11 | Rosie collects several requests, reads back once, and only a yes to the read-back confirms |
-| REPLY | Yes, no, changes, questions and refusals by text; only plain yes words approve |
-| VOICE | Spoken phrases, amounts, days, corrections, scams, emergencies, 60,000 random turns |
-| API-01 to 08 | Worker behaviour |
-| E2E-01 to 10 | Hands-free conversation, silence, interruption, echo, no microphone, leaving, parent talking, odd input, changed list, daily limit |
-| BREAK | 112 things people really say that once broke Rosie: emergencies, scams, amounts, times, lost items, yes and no |
-| E2E-60 to 69 | Attempts to break the journey: pauses, skipped screens, Back, old orders, odd names, small targets |
-| E2E-20 to 28 | Phone journey, changing the order by text, refusal, empty order, double yes, early yes, partial limit, scam reply, unknown address |
-| E2E-50 to 53 | Theme: dark first, choice kept, system follows the device, keyboard, open tabs in step |
-| E2E-40 to 44 | Accessibility, 320 to 1440 px, keyboard, headers and 404s, no outside requests or cookies |
+| `npm test` | Rules, replies, Worker and catalogue check |
+| `npm run test:e2e` | Browser journeys in five setups |
+| `npm run lighthouse` | Speed and quality budgets |
+| `npm run check:docs` | Links, indexes and release records |
+| `npm run smoke` | The live site, read-only |
+
+A release goes out only when all of them pass. CI runs the first four, with the secret scan, dependency audit and static analysis; the smoke test runs after each push and daily.
+
+## Test cases
+
+A test fails if a numbered case is missing here.
+
+### Conversation rules
+
+| ID | What must hold | File |
+|---|---|---|
+| TALK-01 | One request is never treated as the whole list | `conversation.test.mjs` |
+| TALK-02 | Three requests, then done, one read-back, then yes | `conversation.test.mjs` |
+| TALK-03 | A yes before the read-back means keep going, not order | `conversation.test.mjs` |
+| TALK-04 | Every common way to finish, such as "that's all" or "I'm done", ends the list | `conversation.test.mjs` |
+| TALK-05 | Done in the same breath still gets a read-back | `conversation.test.mjs` |
+| TALK-06 | A change after the read-back is read back again | `conversation.test.mjs` |
+| TALK-07 | No to the read-back asks what to change | `conversation.test.mjs` |
+| TALK-08 | Mumbling never confirms | `conversation.test.mjs` |
+| TALK-09 | No gets out of a ride question | `conversation.test.mjs` |
+| TALK-10 | Done with nothing asked for | `conversation.test.mjs` |
+| TALK-11 | A scam in the middle is refused, the rest is kept | `conversation.test.mjs` |
+
+Groups without a number:
+
+| Group | What must hold | File |
+|---|---|---|
+| VOICE | Spoken phrases, amounts, days and corrections are understood; 60,000 random turns never crash, misprice or confirm by themselves | `voice.test.mjs` |
+| REPLY | Yes, no, changes, questions and refusals by text; only plain yes words approve | `conversation.test.mjs` |
+| BREAK | 112 things people really say that once broke Rosie: emergencies, scams, amounts, times, lost items | `regression.test.mjs` |
+
+### Worker and documents
+
+| ID | What must hold | File |
+|---|---|---|
+| API-01 | Health reports version and commit | `worker.test.mjs` |
+| API-02 | Health says down when the page can't be served | `worker.test.mjs` |
+| API-03 | Every kind of response has the security headers and a trace id | `worker.test.mjs` |
+| API-04 | Nothing outside public/ is served | `worker.test.mjs` |
+| API-05 | A valid trace is continued, a bad one is replaced | `worker.test.mjs` |
+| API-06 | One log line per request, with nothing personal | `worker.test.mjs` |
+| API-07 | SITE_ON=false closes the site but keeps health readable | `worker.test.mjs` |
+| API-08 | Fonts are cached, the page is not | `worker.test.mjs` |
+| DOC-01 | Every numbered test is in the catalogue once, and nothing else is | `docs.test.mjs` |
+
+### Voice in the app
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-01 | One tap, three requests, done, read back, yes, then a text that gets approved | `voice.spec.js` |
+| E2E-02 | A short silence ends a turn; words still arriving do not | `voice.spec.js` |
+| E2E-03 | Rosie doesn't listen to herself, and can be interrupted | `voice.spec.js` |
+| E2E-04 | Silence closes the microphone politely, and nothing is lost | `voice.spec.js` |
+| E2E-05 | With the microphone missing or blocked, typing takes over | `voice.spec.js` |
+| E2E-06 | Leaving stops the microphone and ignores late words | `voice.spec.js` |
+| E2E-07 | The parent talks: refusal, warning, and the family's text says who asked | `voice.spec.js` |
+| E2E-08 | Odd input: markup, nothing, very long, emergency, clear | `voice.spec.js` |
+| E2E-09 | Changing the list after the text was sent replaces it | `voice.spec.js` |
+| E2E-10 | The daily limit adds up across requests, and a paying family isn't asked to pay again | `voice.spec.js` |
+
+### Phone journey and approval
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-20 | The whole phone journey | `journey.spec.js` |
+| E2E-21 | Changing the order by text always shows a new total before a yes counts | `journey.spec.js` |
+| E2E-22 | No means nothing is ordered, and the paywall doesn't claim otherwise | `journey.spec.js` |
+| E2E-23 | Taking everything off can't be approved | `journey.spec.js` |
+| E2E-24 | Back, a second yes and a reload can't order twice | `journey.spec.js` |
+| E2E-25 | A yes typed before the total arrives is not an approval | `journey.spec.js` |
+| E2E-26 | A limit covers part of the order; only the rest is asked | `journey.spec.js` |
+| E2E-27 | Replies are text, and gift cards are refused there too | `journey.spec.js` |
+| E2E-28 | Unknown addresses go home, and events carry no words | `journey.spec.js` |
+
+### Accessibility, layout, security and privacy
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-40 | Accessibility on every screen, light and dark | `quality.spec.js` |
+| E2E-41 | Nothing scrolls sideways from 320 px | `quality.spec.js` |
+| E2E-42 | Works by keyboard: approve by text and land on the next step | `quality.spec.js` |
+| E2E-43 | Headers, 404s and health on the real runtime | `quality.spec.js` |
+| E2E-44 | No request leaves the site, no cookie, nothing stored, no policy violation | `quality.spec.js` |
+| E2E-45 | Privacy and Licence are in the footer of every screen, and the licence files open | `quality.spec.js` |
+
+### Theme
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-50 | Dark is the default, a choice is remembered and reaches the 404 page | `theme.spec.js` |
+| E2E-51 | System follows the device | `theme.spec.js` |
+| E2E-52 | The menu works from the keyboard and has readable contrast | `theme.spec.js` |
+| E2E-53 | Open tabs stay in step, a bad saved value falls back to dark, and changing theme keeps your place | `theme.spec.js` |
+
+### Attempts to break it
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-60 | A pause after “and” doesn't cut the sentence, even if the browser stops listening | `break.spec.js` |
+| E2E-61 | Nothing says ordered before a yes | `break.spec.js` |
+| E2E-62 | A question mark is not a yes | `break.spec.js` |
+| E2E-63 | Back works after approving, and three taps approve once | `break.spec.js` |
+| E2E-64 | A list being changed can't be approved from the old text | `break.spec.js` |
+| E2E-65 | Leaving while Rosie talks causes no error | `break.spec.js` |
+| E2E-66 | Odd names are shown exactly as typed | `break.spec.js` |
+| E2E-67 | Every button and link is easy to tap, from 280 px wide | `break.spec.js` |
+| E2E-68 | An amount change by text is explained, not mistaken for a yes or a no | `break.spec.js` |
+| E2E-69 | An emergency said in passing still gets 911 | `break.spec.js` |
+
+## Launch checklist (portfolio PROTOTYPES.md §5)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Security headers | Pass | Live smoke test |
+| No secret in the code | Pass | gitleaks in CI |
+| Spend ceiling and rate limits | Not needed | No paid service is called |
+| Turnstile on the first paid action | Not needed | There is no paid action |
+| Personal data | Pass | None stored; Privacy page included |
+| Threat model | Pass | SECURITY.md |
+| Theme picker | Pass | E2E-40, 50 to 53 |
+| Card on the portfolio | Pass | Live since portfolio 2.3.0 |
+| Portfolio changelog and roadmap | Pass | Portfolio 2.3.0 |
+| Phone and VPN check | Owner to confirm | |
+| Portfolio tests for the card | Pass | Portfolio 2.3.0 |
+| Rollback plan | Pass | Both repositories |
+
+## Results for 0.4.2, 27 December 2026
+
+| Check | Result |
+|---|---|
+| Rule, Worker and catalogue tests | 245 of 245 passed |
+| Browser journeys, 42 in 5 setups | 210 of 210 passed |
+| Accessibility, every screen including Licence, both themes | No issues |
+| Document check | Passed |
+
+**Found while testing, then fixed:** links inside the Licence text were too small to tap at 280 px.
+
+**Not tested in 0.4.2:** a real microphone or voice, real phones, screen readers, Lighthouse, this version in CI or live.
 
 ## Results for 0.4.1, 26 December 2026
 
@@ -70,23 +205,6 @@
 **Found while testing, then fixed:** the "That's everything" button slid below a long conversation; old messages faded in again on every turn; the text notification stretched on the call screen; the closing message was one long block.
 
 **Not tested in 0.3.0:** a real microphone or voice, accents, noise, real phones, screen readers, dictation inside Claude, the live address, GitHub CI, the secret scan and static analysis (they first run in CI), real families.
-
-## Launch checklist (portfolio PROTOTYPES.md §5)
-
-| Item | Status | Evidence |
-|---|---|---|
-| Security headers | Pass | Live smoke test |
-| No secret in the code | Pass | gitleaks in CI |
-| Spend ceiling and rate limits | Not needed | No paid service is called |
-| Turnstile on the first paid action | Not needed | There is no paid action |
-| Personal data | Pass | None stored; Privacy page included |
-| Threat model | Pass | SECURITY.md |
-| Theme picker | Pass | E2E-40, 50 to 53 |
-| Card on the portfolio | Pass | Live since portfolio 2.3.0 |
-| Portfolio changelog and roadmap | Pass | Portfolio 2.3.0 |
-| Phone and VPN check | Owner to confirm | |
-| Portfolio tests for the card | Pass | Portfolio 2.3.0 |
-| Rollback plan | Pass | Both repositories |
 
 ## Results for 0.2.0, 26 December 2026, built-in Chromium
 

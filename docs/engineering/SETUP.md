@@ -59,7 +59,8 @@ git config core.hooksPath .githooks
 | Setting | Default | Meaning |
 |---|---|---|
 | `plan.price`, `plan.minutes`, `plan.freeErrands` | 29, 100, 1 | Price, included minutes, free errands. Screen text says "first errand" |
-| `number`, `callerEnds` | sample values | Fridge-card number and caller ending |
+| `number`, `callerEnds` | sample values | Fridge-card number and caller ending. A local number, because toll-free calls cost more per minute |
+| `links.owner`, `links.licence` | owner's site, LICENSE on GitHub | Links on the Licence page |
 | `limits.*` | 24, 100, 5, 0 | Name length, highest limit, step, starting limit |
 | `timing.charMs`, `minLineMs`, `stepMs`, `textMs` | 48, 1100, 900, 1100 | Reading time per character, shortest line, step delay, gap between texts (ms) |
 | `voices` | named voices | Preferred browser voices for Rosie (`r`) and callers (`w`, `m`) |

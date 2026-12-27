@@ -18,6 +18,8 @@
 
 | # | Issue | Fixed in |
 |---|---|---|
+| 22 | The footer had no licence link | 0.4.2, E2E-45 |
+| 23 | The test catalogue gave ranges, not each case | 0.4.2, DOC-01 |
 | 13 | "Yes?" approved spending | 0.4.1, E2E-62 |
 | 14 | Common descriptions of an emergency, and some scam requests, were missed | 0.4.1, BREAK and E2E-69 |
 | 15 | A pause after "and" ended the turn and lost the rest. It also failed CI on a slow machine | 0.4.1, E2E-02 and 60 |
