@@ -76,6 +76,9 @@ git config core.hooksPath .githooks
 | `voice.others` | word list | Things Rosie knows but can't get. She says so instead of staying silent |
 | `voice.replyWords` | word lists | Words that point at something in a text reply |
 | `voice.never`, `voice.emergency`, `voice.rules` | word lists | Always refused; stop and say call 911; cannot be changed by voice |
+| `voice.selfHarm` | word list | Stop and give the 988 crisis line |
+| `voice.answers` | six questions | Simple questions and Rosie's answer. The first match is used |
+| `voice.fixable` | word list | Things a repair visit can be for. "Broken" alone is asked about, not ordered |
 | `voice.rides` | 6 to 21, 30, 60 | Ride hours, minutes early, minutes until the ride home |
 
 **Default theme:** `data-default-theme` on `<html>` in `public/index.html` and in `src/lib/http.js`: `dark` (default), `light` or `system`. It is read before the page is drawn, so it cannot live in `config.js`.

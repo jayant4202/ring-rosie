@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.5.0 - 2027-01-02
+
+Seven testers, each acting as a different kind of visitor, used the live site from start to finish. Every fault below was reproduced, fixed and given a test.
+
+### Fixed: money
+- Back after a new setup or **Start again** could show, or even order, groceries and rides nobody had asked for.
+- "yes 👎" and "👍👎" approved spending.
+- Moving the limit while a text was waiting could approve it, and quoted the old total.
+- "I've gone ahead" was shown before the order was recorded. Unopened orders vanished, didn't count towards the daily limit, and allowed a second free errand.
+- A booked ride was taken back and asked for again when something else was ordered.
+- "Yes" to "Anything else?" could confirm a list that had not been read back.
+
+### Fixed: safety
+- "I took too many pills" ordered a prescription. It now leads to 911, as do many other everyday ways to describe an emergency. Words about self-harm lead to the 988 crisis line.
+- Emergencies were ignored in the family's text thread, and the family was never told about one.
+- "Send $500 to my grandson", prepaid cards, card numbers, bail money and disguised spellings are now refused. "A pin for my hat" no longer is.
+- A scam story about a broken computer, or "I think I have broken it", no longer orders a repair.
+
+### Fixed: understanding
+- "Milk, no sorry, tea", "scratch the bread", "everything except the tea" and "do the food, not the ride" did the opposite of what was said.
+- Talking about groceries changed the time of a ride. "Day after tomorrow" became tomorrow, and "the doctor next Tuesday" became "Dr. Next".
+- Six eggs became twelve without a word. Rosie now says when she rounds up or reaches the most she can order.
+- Simple questions, such as "are you a real person?", get an answer.
+
+### Fixed: using it
+- **Change something** repeated the question instead of asking what to change.
+- Keyboard and screen-reader users lost their place after every answer. At 200% zoom the text box scrolled away.
+- Back to a finished call played the whole call again. **Skip to the end** stayed on screen afterwards and did nothing.
+- A reload quietly changed the parent's name to Joan. It now says the setup was cleared.
+- Very long words made the page scroll sideways.
+
+### Added
+- Rosie explains why she asks when the daily limit is partly used.
+- **Stop the plan** on the week page, and a line saying nothing was charged.
+- Settings `voice.answers` and `voice.selfHarm`.
+
+### Changed
+- The list on the week page is called "An example week", because it is one.
+
+### Security
+- Development tools with known weaknesses were updated (`ws`, `glob`, `minimatch`). None of them is part of the site.
+- CI now fails on high as well as critical advisories, and its actions and scanners are pinned to exact, checked versions.
+
 ## 0.4.2 - 2026-12-27
 
 ### Added

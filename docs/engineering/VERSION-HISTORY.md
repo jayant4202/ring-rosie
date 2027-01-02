@@ -1,5 +1,24 @@
 # Version history
 
+## 0.5.0 (2027-01-02)
+
+- **What people get:** Rosie does what was said, including corrections, and answers simple questions. Nobody loses their place when using a keyboard or a large text size.
+- **Safer:** nothing can be ordered without a finished call or a confirmed list, and nothing mixed with a "no" counts as a yes. More emergencies and scams are recognised, and fewer innocent requests are refused.
+- **Why now:** seven testers acting as different visitors broke 0.4.2 with nothing more than Back, the limit slider and everyday words.
+- **For engineers:** `newErrand()` is the only way an errand starts, and it records automatic orders at that moment. The fallback to the sample order is gone.
+- **For the operator:** two new settings with defaults, `voice.answers` and `voice.selfHarm`. CI blocks on high advisories.
+- **Optimised:** the approval text, the notice and the daily total now use one calculation instead of three. Two locked development packages and one helper function were removed.
+
+| Measure | 0.4.2 | 0.5.0 |
+|---|---|---|
+| Page code, compressed | 28.1 KB | 33.2 KB |
+| Rule, Worker and catalogue tests | 245 | 348 |
+| Browser journeys, in 5 setups | 42 | 57 |
+| Known weaknesses in development packages | 4 packages | 0 |
+
+- **Quality:** see [TESTING](TESTING.md).
+- **Rollback:** return to 0.4.2 in Cloudflare (Deployments → 0.4.2 → Rollback), then revert the commit. Every fault in the changelog comes back, including orders nobody asked for, so prefer a fix over a rollback. Reverting also brings back the older development packages. No data, secrets or portfolio change is affected.
+
 ## 0.4.2 (2026-12-27)
 
 - **What people get:** the licence terms, one tap from any screen, beside Privacy.

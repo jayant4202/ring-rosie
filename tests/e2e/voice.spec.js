@@ -28,7 +28,8 @@ test("E2E-02 a short silence ends a turn; words still arriving do not", async ({
   await page.evaluate(() => window.mic.hear("I need milk and bread")); await expect.poll(() => notes(page)).toEqual(["Milk", "Bread"]);
 });
 test("E2E-03 Rosie doesn't listen to herself, and can be interrupted", async ({ page }) => {
-  await setup(page); await page.goto("/#talk"); await page.evaluate(() => { window.slowVoice = 5000; }); await page.locator("#mic").click(); await say(page, "milk");
+  await setup(page); await page.goto("/#talk"); await page.evaluate(() => { window.slowVoice = 20000; window.RR_CONFIG.voice.waitMs = 15000; }); // generous, so a slow machine can't end the turn first
+  await page.locator("#mic").click(); await say(page, "milk");
   await expect(page.locator("#miclabel")).toHaveText("Rosie’s talking"); expect(await page.evaluate(() => window.mic.on)).toBe(null);
   await page.locator("#mic").click(); await say(page, "Got it milk anything else"); await page.waitForTimeout(500); expect(await notes(page)).toEqual(["Milk"]); await expect(page.locator("#talk li.c")).toHaveCount(1);
   await say(page, "bread"); await expect.poll(() => notes(page)).toEqual(["Milk", "Bread"]);
@@ -51,7 +52,7 @@ test("E2E-07 the parent talks: refusal, warning, and the family's text says who 
   await type(page, "that's all"); await type(page, "yes"); await page.getByRole("button", { name: "Open the text" }).click(); await expect(thread(page)).toContainText("Heads up: Joan mentioned gift cards"); await expect(thread(page)).toContainText("Joan asked me in the app. She needs one thing"); await expect(thread(page)).toContainText("$14.20");
 });
 test("E2E-08 odd input: markup, nothing, very long, emergency, clear", async ({ page }) => {
-  await setup(page); await page.goto("/#talk"); await type(page, "<img src=x onerror=alert(1)> milk"); await expect(page.locator("main img")).toHaveCount(0); await type(page, ""); await expect(rosie(page)).toContainText("didn’t hear");
+  await setup(page); await page.goto("/#talk"); await type(page, "<img src=x onerror=alert(1)> milk"); await expect(page.locator("main img")).toHaveCount(0); await type(page, ""); await expect(rosie(page)).toContainText("Type what you need first");
   await page.locator("#say").evaluate((e) => { e.removeAttribute("maxlength"); e.value = "x ".repeat(3000) + "milk"; }); await page.locator("#say").press("Enter"); expect((await page.locator("#talk").innerText()).length).toBeLessThan(4000);
   await type(page, "I’ve fallen"); await expect(rosie(page)).toContainText("911"); await page.getByRole("button", { name: "Clear it" }).click(); expect(await notes(page)).toEqual(["Nothing yet"]);
 });

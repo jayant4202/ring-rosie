@@ -19,7 +19,7 @@ t("I don't need milk or bread",''); t("I don't need milk, bread or eggs, just te
 t("I don't need milk but I want bread",'Bread'); t('milk, bread, no eggs, bananas','Milk | Bread | Bananas × 4');
 t("Don't forget the milk",'Milk'); t("I've got no milk",'Milk'); t("I don't have any bread",'Bread'); t("we have no eggs left",'Eggs (dozen)');t("there's no milk",'Milk');
 t(['milk and bread','actually no bread'],'Milk'); t(['milk','and two loaves of bread'],'Milk | Bread × 2'); t(['milk','never mind'],''); t(['milk','no','tea instead of milk'],'Usual tea');
-t('two milks','Milk × 2'); t('999 bananas','Bananas × 12'); t('0 milk','Milk'); t('a dozen eggs','Eggs (dozen)'); t('two dozen eggs','Eggs (dozen) × 2',()=>true); t('24 eggs','Eggs (dozen) × 2'); t('a bottle of milk','Milk');t('some bananas','Bananas × 4');
+t('two milks','Milk × 2'); t('999 bananas','Bananas × 12'); t('0 milk',''); t('a dozen eggs','Eggs (dozen)'); t('two dozen eggs','Eggs (dozen) × 2',()=>true); t('24 eggs','Eggs (dozen) × 2'); t('a bottle of milk','Milk');t('some bananas','Bananas × 4');
 t(['I need a ride'],'Rides to …',r=>/Where/.test(r.say)&&!r.ready); t(['I need a ride','to the dentist','Friday at half past two'],'Rides to the dentist, Friday 2:30pm'.replace('the ',''),r=>r.ready);
 t(['ride to church on sunday','9'],'Rides to church, Sunday 9am'); t(['ride to church on sunday at 3am'],'Rides to church, Sunday',r=>/6am to 9pm/.test(r.say)); t(['ride to church on sunday at 25:99'],'Rides to church, Sunday',r=>!r.ready);
 t(['I see Dr. Patel on Thursday at ten','yes please'],'Rides to Dr. Patel, Thursday 10am'); t(['I see Dr. Patel on Thursday at ten','no thanks'],'');t(['milk','doctor tomorrow at 2','no','no','yes'],'Milk',r=>r.confirmed);

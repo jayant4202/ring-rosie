@@ -11,6 +11,11 @@
 | 11 | Medium | A finished sentence ends after 1.7 seconds of quiet, which may be short for some parents. Unfinished sentences now wait 4 seconds | Tune `voice.pauseMs` with real parents |
 | 7 | Low | An unknown item said straight after a known one, with no pause or "and", is left out without a word: "milk caviar and bread". Other positions are now mentioned | Kept. Guessing would make Rosie object to "tea bags" |
 | 9 | Low | Speech recognition is missing in some browsers and inside some apps | Known. Typing takes over |
+| 24 | Medium | Who pays the store and the driver, and when, is not explained on the approval screen | Decide with the payment design, before the pilot |
+| 25 | Low | "Bananas" with no number means four, Rosie's usual amount. She reads it back | Ask the pilot families |
+| 26 | Low | The daily limit counts what Rosie ordered without asking, not what the family approved | Kept. The wording says "without asking" |
+| 27 | Low | **Start again** clears everything without asking first | Kept. Nothing real is lost |
+| 28 | Low | Each new tab has its own free errand | Needs accounts |
 | 1 | Low | Voices differ by device and may be missing | Known. The text always shows |
 | 2 | Low | "First errand", days and times are sample wording, not calculated | Known |
 
@@ -18,6 +23,18 @@
 
 | # | Issue | Fixed in |
 |---|---|---|
+| 29 | Critical | Back or **Start again** could show or place an order nobody asked for | 0.5.0, E2E-70, 71 |
+| 30 | Critical | "yes 👎" approved spending | 0.5.0, E2E-82 and PERSONA |
+| 31 | Critical | "I took too many pills" ordered a prescription; other emergencies were missed | 0.5.0, E2E-81 and PERSONA |
+| 32 | High | Automatic orders were not recorded until the text was opened, so the limit and the free errand could be passed | 0.5.0, E2E-73, 76 |
+| 33 | High | A booked ride was taken back and asked for again | 0.5.0, E2E-74 |
+| 34 | High | Moving the limit approved a waiting text, with the wrong total | 0.5.0, E2E-72 |
+| 35 | High | Corrections and exclusions did the opposite of what was said | 0.5.0, PERSONA |
+| 36 | High | Some money requests passed without a warning, and some innocent ones were refused | 0.5.0, PERSONA |
+| 37 | High | **Change something** repeated the question; focus was lost after every answer | 0.5.0, E2E-78, 79 |
+| 38 | High | A reload changed the parent's name to Joan | 0.5.0, E2E-80 |
+| 39 | Medium | Back replayed a finished call; **Skip to the end** never went away | 0.5.0, E2E-77 |
+| 40 | Medium | Development packages with known weaknesses; CI tools not pinned | 0.5.0, CI |
 | 22 | The footer had no licence link | 0.4.2, E2E-45 |
 | 23 | The test catalogue gave ranges, not each case | 0.4.2, DOC-01 |
 | 13 | "Yes?" approved spending | 0.4.1, E2E-62 |

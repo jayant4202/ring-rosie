@@ -4,6 +4,10 @@ Newest first.
 
 | Date | Decision | Why | Cost |
 |---|---|---|---|
+| 2 January 2027 | What is inside the limit is ordered when Rosie says so, not when the text is opened | The notice said "gone ahead" before anything was recorded | It can't be taken back by text, and Rosie says so |
+| 2 January 2027 | Raising the limit never approves a text that is already waiting | The family had been asked a question; only an answer should settle it | They answer it even if it now fits the limit |
+| 2 January 2027 | When unsure, treat it as an emergency | A wrong "call 911" costs a moment; a missed one can cost a life | Some false alarms |
+| 2 January 2027 | "Broken" alone is a question, not an order | Worried parents say "I've broken it" about the phone | One more question for real repairs |
 | 26 December 2026 | A reply that ends in a question mark never approves | "Yes?" can mean "what is this?" | Someone who types "yes?" and means it is asked again |
 | 26 December 2026 | One ride at a time | A second ride used to replace the first without a word | Two rides need two conversations |
 | 26 December 2026 | Rosie waits longer when a sentence sounds unfinished | A pause after "milk and" ended the turn and lost the rest | About two extra seconds of quiet |

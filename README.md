@@ -2,7 +2,7 @@
 
 An AI agent that runs errands for an older parent. The parent phones Rosie, or the family talks to her in the app. A son or daughter approves the spending by text.
 
-**Prototype, version 0.4.2.** People, prices, calls, texts and orders are samples. Rosie follows fixed language rules here, not a live AI model. Nothing is ordered and no payment is taken.
+**Prototype, version 0.5.0.** People, prices, calls, texts and orders are samples. Rosie follows fixed language rules here, not a live AI model. Nothing is ordered and no payment is taken.
 
 **Live:** https://ring-rosie.apps.jayantgoswami.com
 

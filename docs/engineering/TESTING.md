@@ -52,6 +52,7 @@ Groups without a number:
 | VOICE | Spoken phrases, amounts, days and corrections are understood; 60,000 random turns never crash, misprice or confirm by themselves | `voice.test.mjs` |
 | REPLY | Yes, no, changes, questions and refusals by text; only plain yes words approve | `conversation.test.mjs` |
 | BREAK | 112 things people really say that once broke Rosie: emergencies, scams, amounts, times, lost items | `regression.test.mjs` |
+| PERSONA | 102 sentences and replies that testers found misheard: corrections, amounts, rides, questions, emergencies, scams | `personas.test.mjs` |
 
 ### Worker and documents
 
@@ -131,6 +132,42 @@ Groups without a number:
 | E2E-68 | An amount change by text is explained, not mistaken for a yes or a no | `break.spec.js` |
 | E2E-69 | An emergency said in passing still gets 911 | `break.spec.js` |
 
+### Found by the persona testers
+
+| ID | What must hold | File |
+|---|---|---|
+| E2E-70 | Back after a new setup can't order or ask for something nobody requested | `personas.spec.js` |
+| E2E-71 | Start again, then Back or a typed address, shows no approval | `personas.spec.js` |
+| E2E-72 | Moving the limit never approves a text that is waiting, or changes its total | `personas.spec.js` |
+| E2E-73 | What Rosie says she has ordered stays ordered, counts towards the day, and is told even if the text wasn't opened | `personas.spec.js` |
+| E2E-74 | A booked ride is never taken back when something else is asked for | `personas.spec.js` |
+| E2E-75 | The part already ordered can't be changed by text, and Rosie says why | `personas.spec.js` |
+| E2E-76 | The one free errand is one, however it was ordered | `personas.spec.js` |
+| E2E-77 | Back to a finished call shows it finished, and doesn't ring or order again | `personas.spec.js` |
+| E2E-78 | Change something asks what to change, and the keyboard stays in place | `personas.spec.js` |
+| E2E-79 | At 200% zoom the box you type in stays on screen with Rosie's answer | `personas.spec.js` |
+| E2E-80 | A reload says the setup is gone instead of showing someone else's name | `personas.spec.js` |
+| E2E-81 | An emergency reaches the family, by voice and by text | `personas.spec.js` |
+| E2E-82 | A thumbs-down next to a yes doesn't spend | `personas.spec.js` |
+| E2E-83 | Very long words and odd names don't break the page | `personas.spec.js` |
+| E2E-84 | The plan can be stopped, and nothing claims a charge | `personas.spec.js` |
+
+## Persona testing
+
+Before a minor release, testers act as the people below and use the whole product by hand, from opening it to every feature. They report faults, and also anything that works but feels wrong to that person. Each fault is reproduced, fixed and turned into a numbered case or a PERSONA sentence.
+
+| Persona | Skill | How they behave | What they catch |
+|---|---|---|---|
+| Joan, 78 | Points and taps, nothing more | Reads everything, worries about breaking things, chats to Rosie, presses Back when unsure | Fear, jargon, orders made by accident |
+| Walter, 81, and Theo, 19 | Talks to a phone; lives on one | Long stories, corrections, slang, half sentences, second-language words | Misheard requests, wrong amounts and times |
+| Priya, 44 | Everyday user, always in a hurry | Skims, taps twice, shorthand replies, switches apps, reloads | Lost state, unclear buttons, wrong totals |
+| Elena, 58 | Keyboard, screen reader, 200% zoom | Never uses a mouse, follows focus and announcements | Lost focus, silent changes, content off screen |
+| Marcus, 52 | Accountant who will pay the bill | Checks every sum and claim, tests the limit's edges | Money errors, unproven claims, missing cancel |
+| Zed, 29 | Reverse engineer | Reads the code, edits the address, mixes Back and limits, fuzzes input | Broken promises, skipped approvals, word-list gaps |
+| Security reviewer | Attacks for a living | Requests, headers, logs, build pipeline | Weaknesses outside the screens |
+
+The testers are AI agents driving a real browser on the live site. They find faults well, but they do not replace five real parents, which stays on the [roadmap](../product/ROADMAP.md).
+
 ## Launch checklist (portfolio PROTOTYPES.md §5)
 
 | Item | Status | Evidence |
@@ -147,6 +184,25 @@ Groups without a number:
 | Phone and VPN check | Owner to confirm | |
 | Portfolio tests for the card | Pass | Portfolio 2.3.0 |
 | Rollback plan | Pass | Both repositories |
+
+## Results for 0.5.0, 2 January 2027, on the development Mac
+
+| Check | Result |
+|---|---|
+| Rule, Worker and catalogue tests | 348 of 348 passed |
+| Browser journeys, 57 in 5 setups 285 of 285 passed. Firefox was repeated: with other work filling the Mac, 11 and then 3 cases ran out of time |
+| Accessibility, every screen, both themes No issues |
+| Random clicking, 45 sessions, 1,396 actions | No error, blank screen or order without a request. Only 13 actions ended on an ordered screen |
+| Random sentences, 1.75 million (reverse engineer, on 0.4.2) | No crash or bad price; 10 wrong confirmations, now fixed |
+| Known weaknesses in development packages | None in 393 packages |
+| Lighthouse, home and voice screens, phone settings 98 and 99 speed on a busy Mac, 100 accessibility, 100 best practices, 91 search (see 0.3.0) |
+| Document check | Passed |
+
+**Also fixed in the tests:** E2E-03 depended on the speed of the machine.
+
+**Found by the persona testers on the live 0.4.2, then fixed:** see the [changelog](../../CHANGELOG.md). Kept as open: see [ISSUES](ISSUES.md).
+
+**Not tested in 0.5.0:** a real microphone or voice, real phones, a real screen reader, real older adults, installing the updated development packages from the lock file (CI does that first), this version in CI or live.
 
 ## Results for 0.4.2, 27 December 2026
 

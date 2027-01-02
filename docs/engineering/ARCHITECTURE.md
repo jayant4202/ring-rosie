@@ -20,11 +20,13 @@ flowchart LR
 | `src/lib/trace.js` | Trace ID (W3C `traceparent`) and the log line |
 | `scripts/serve.mjs` | Runs the same Worker locally without Cloudflare |
 
-**One conversation, one confirmation.** `hear(text, state)` adds to the list until the person says that's everything. Rosie then reads the list back once, and only a yes to that read-back confirms it. New requests cancel the read-back.
+**One conversation, one confirmation.** `hear(text, state)` adds to the list until the person says that's everything. Rosie then reads the list back once, and only a yes to that read-back confirms it. Anything else Rosie says cancels the read-back.
 
 **Two ways in, one path.** A phone call and an in-app conversation produce the same list of requests, so limits, refusals and approval never depend on how it arrived.
 
 **Spending rule.** `decide()` returns `never`, `ok` or `ask`. `never` always wins. `split()` adds up the whole day before testing the next request.
+
+**One start for every errand.** `newErrand()` runs only when a call has finished or a read-back is confirmed. It decides once what is inside the limit, orders and counts that part immediately, and leaves the rest waiting for a yes. Opening a screen, pressing Back or moving the limit cannot create or approve anything.
 
 **Approval by text.** `reply(text, groups, off)` turns an answer into yes, no, change or question. A change is applied and priced, then asked again. A yes that comes with a change is never treated as approval of the old total.
 

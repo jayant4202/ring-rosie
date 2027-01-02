@@ -11,7 +11,7 @@ for (const colorScheme of ["light", "dark"]) test(`E2E-40 accessibility on every
 });
 test("E2E-41 nothing scrolls sideways from 320 px", async ({ page }) => {
   test.setTimeout(90_000); await setup(page); await page.goto("/");
-  for (const width of [320, 390, 768, 1080, 1440]) { await page.setViewportSize({ width, height: 800 }); for (const s of SCREENS) { await go(page, s); await page.waitForTimeout(60); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${s} ${width}`).toBeLessThanOrEqual(0); } }
+  for (const width of [320, 390, 768, 1080, 1440]) { await page.setViewportSize({ width, height: 800 }); for (const s of SCREENS) { await go(page, s); await page.waitForTimeout(60); if (s === "call" && await page.locator("#skipcall").isVisible()) await page.locator("#skipcall").click(); if (s === "ask") await expect(page).toHaveURL(/#ask$/); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${s} ${width}`).toBeLessThanOrEqual(0); } }
 });
 test("E2E-45 Privacy and Licence are in the footer of every screen, and the licence files open", async ({ page, request }) => {
   await setup(page); await page.goto("/"); const foot = page.locator("footer nav");

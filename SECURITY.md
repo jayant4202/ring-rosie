@@ -14,6 +14,8 @@ No visitor data. It has no accounts, database, secrets or cookies. The browser s
 | The microphone listens when it shouldn't | Starts only on a tap, closes after silence and on leaving the screen; allowed for this site only | E2E-03, 04, 06 |
 | Personal details in logs | The Worker logs path, status, country and browser type. No IP address, query text, names or words | Worker tests |
 | A leaked key | None exist; gitleaks runs before each commit (when hooks are on) and in CI | CI |
+| A weak or changed build tool | Exact versions with integrity hashes, CI actions and scanners pinned to checked versions, high advisories fail the build | CI |
+| Hidden or look-alike letters that dodge the refusals | Text is normalised before any rule reads it | PERSONA tests |
 | Unexpected cost | No paid service is called | `wrangler.jsonc` |
 
 ## Microphone and speech
@@ -22,6 +24,8 @@ The browser, or the app hosting the page, turns speech into text. Some browsers 
 
 ## Money rules in the prototype
 
+- An errand exists only after a finished call or a confirmed list. Opening a screen, Back or a new limit can't create or approve one.
+- A yes mixed with a 👎, a ❌ or words Rosie can't read is not a yes.
 - A read-back needs a clear yes before the family is asked.
 - An approval counts only after the total is shown. Any change shows a new total, which needs its own yes.
 - Gift cards, transfers and card details are refused by voice and by text, even next to an ordinary request.

@@ -13,7 +13,7 @@
 
 Targets are assumptions until the pilot.
 
-## Now: show the journey (0.4.x)
+## Now: show the journey (0.5.x)
 
 | Item | Why | Done when |
 |---|---|---|
@@ -38,6 +38,9 @@ Store and ride partners, more than one family member, senior living communities.
 - More than one ride in a conversation.
 - Mention every item Rosie did not recognise, wherever it falls in the sentence.
 - Pause length learned from how each person speaks.
+- Explain who pays the store and the driver, and when.
+- Show the day's spending next to the limit at all times.
+- "Did you mean bread?" for words that are nearly right.
 - Reminders when the family has not answered a text.
 
 ## Bug fixes
@@ -46,7 +49,7 @@ See [ISSUES.md](../engineering/ISSUES.md).
 
 ## Not planned
 
-Medicines, health advice, companion chat, emergencies.
+Medicines, health advice, companion chat, and handling emergencies. Rosie only points to 911 or 988 and tells the family.
 
 ## Risks
 
